@@ -1,6 +1,5 @@
 // ============================================
 // ECOTEC COMPUTER SOLUTIONS - PRODUCT DATA
-// Ported from ecotec/src/data/products.js
 // ============================================
 
 export const categories = [
@@ -172,7 +171,7 @@ export const testimonials = [
     id: 1,
     name: 'Kasun Perera',
     role: 'Software Developer',
-    text: 'Ecotec eken laptop ekak gattata passe mage work experience eka pura ma change una. Best prices and excellent service!',
+    text: 'Ecotec Computer Solutions eken laptop ekak gattata passe mage work experience eka pura ma change una. Best prices and excellent service!',
     rating: 5,
     avatar: 'K',
   },

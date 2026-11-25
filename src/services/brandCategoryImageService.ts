@@ -155,7 +155,7 @@ export async function uploadBrandImage(
       .from(BRAND_BUCKET_NAME)
       .getPublicUrl(data.path);
 
-    console.log('✅ Brand image uploaded:', urlData.publicUrl);
+    // console.log('✅ Brand image uploaded:', urlData.publicUrl);
     return {
       success: true,
       url: urlData.publicUrl,
@@ -226,7 +226,7 @@ export async function uploadCategoryImage(
       .from(CATEGORY_BUCKET_NAME)
       .getPublicUrl(data.path);
 
-    console.log('✅ Category image uploaded:', urlData.publicUrl);
+    // console.log('✅ Category image uploaded:', urlData.publicUrl);
     return {
       success: true,
       url: urlData.publicUrl,

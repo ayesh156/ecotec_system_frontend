@@ -197,55 +197,59 @@ export const convertAPIGRNToFrontend = (apiGRN: APIGRN): FrontendGRN => {
   const items: FrontendGRNItem[] = (apiGRN.items || []).map(item => ({
     id: item.id,
     productId: item.productId,
-    productName: item.product?.name || 'Unknown Product',
+    productName: (typeof item.product === 'object' && item.product !== null && item.product.name) ? item.product.name : 'Unknown Product',
     category: '',
-    orderedQuantity: item.quantity,
-    receivedQuantity: item.quantity,
-    acceptedQuantity: item.quantity,
+    orderedQuantity: Number(item.quantity) || 0,
+    receivedQuantity: Number(item.quantity) || 0,
+    acceptedQuantity: Number(item.quantity) || 0,
     rejectedQuantity: 0,
-    unitPrice: item.costPrice,
-    sellingPrice: item.sellingPrice,
-    totalAmount: item.totalCost,
+    unitPrice: Number(item.costPrice) || 0,
+    sellingPrice: Number(item.sellingPrice) || 0,
+    totalAmount: Number(item.totalCost) || 0,
     status: 'accepted' as const,
   }));
 
   // Use pre-calculated totals from backend if available, otherwise calculate from items
-  const calculatedTotalQuantity = items.reduce((sum, item) => sum + item.acceptedQuantity, 0);
-  const totalOrderedQuantity = apiGRN.totalOrderedQuantity ?? calculatedTotalQuantity;
-  const totalAcceptedQuantity = apiGRN.totalAcceptedQuantity ?? calculatedTotalQuantity;
-  const totalRejectedQuantity = apiGRN.totalRejectedQuantity ?? 0;
+  const calculatedTotalQuantity = items.reduce((sum, item) => sum + (Number(item.acceptedQuantity) || 0), 0);
+  const totalOrderedQuantity = Number(apiGRN.totalOrderedQuantity ?? calculatedTotalQuantity) || 0;
+  const totalAcceptedQuantity = Number(apiGRN.totalAcceptedQuantity ?? calculatedTotalQuantity) || 0;
+  const totalRejectedQuantity = Number(apiGRN.totalRejectedQuantity) || 0;
+
+  const supplierName = typeof apiGRN.supplier === 'object' && apiGRN.supplier !== null
+    ? (apiGRN.supplier.company || apiGRN.supplier.name || 'Unknown Supplier')
+    : (typeof (apiGRN as any).supplierName === 'string' ? (apiGRN as any).supplierName : 'Unknown Supplier');
 
   return {
     id: apiGRN.grnNumber, // Use grnNumber as display ID
     apiId: apiGRN.id, // Store actual UUID for API calls
     grnNumber: apiGRN.grnNumber,
     supplierId: apiGRN.supplierId,
-    supplierName: apiGRN.supplier?.company || apiGRN.supplier?.name || 'Unknown Supplier',
-    supplierEmail: apiGRN.supplier?.email || '',
-    supplierPhone: apiGRN.supplier?.phone || '',
-    supplierCompany: apiGRN.supplier?.company || '',
-    orderDate: apiGRN.date?.split('T')[0] || '',
+    supplierName,
+    supplierEmail: (typeof apiGRN.supplier === 'object' && apiGRN.supplier !== null ? apiGRN.supplier.email : '') || '',
+    supplierPhone: (typeof apiGRN.supplier === 'object' && apiGRN.supplier !== null ? apiGRN.supplier.phone : '') || '',
+    supplierCompany: (typeof apiGRN.supplier === 'object' && apiGRN.supplier !== null ? apiGRN.supplier.company : '') || '',
+    orderDate: apiGRN.date?.split('T')[0] || new Date().toISOString().split('T')[0],
     expectedDeliveryDate: apiGRN.expectedDate?.split('T')[0] || '',
-    receivedDate: apiGRN.receivedDate?.split('T')[0] || apiGRN.date?.split('T')[0] || '',
+    receivedDate: apiGRN.receivedDate?.split('T')[0] || apiGRN.date?.split('T')[0] || new Date().toISOString().split('T')[0],
     items,
     totalOrderedQuantity,
     totalReceivedQuantity: totalOrderedQuantity,
     totalAcceptedQuantity,
     totalRejectedQuantity,
-    subtotal: apiGRN.subtotal,
-    discountAmount: apiGRN.discount,
-    taxAmount: apiGRN.tax,
-    totalAmount: apiGRN.totalAmount,
+    subtotal: Number(apiGRN.subtotal) || 0,
+    discountAmount: Number(apiGRN.discount) || 0,
+    taxAmount: Number(apiGRN.tax) || 0,
+    totalAmount: Number(apiGRN.totalAmount) || 0,
     paymentStatus: mapAPIPaymentStatusToFrontend(apiGRN.paymentStatus),
-    paidAmount: apiGRN.paidAmount,
+    paidAmount: Number(apiGRN.paidAmount) || 0,
     status: mapAPIStatusToFrontend(apiGRN.status),
     receivedBy: apiGRN.receivedBy || apiGRN.createdBy?.name || '',
     deliveryNote: apiGRN.deliveryNote,
     vehicleNumber: apiGRN.vehicleNumber,
     notes: apiGRN.notes,
-    createdAt: apiGRN.createdAt,
-    updatedAt: apiGRN.updatedAt,
-    reminderCount: apiGRN.reminderCount || apiGRN._count?.reminders || 0,
+    createdAt: apiGRN.createdAt || new Date().toISOString(),
+    updatedAt: apiGRN.updatedAt || new Date().toISOString(),
+    reminderCount: Number(apiGRN.reminderCount || apiGRN._count?.reminders) || 0,
   };
 };
 
@@ -353,10 +357,10 @@ export const createGRN = async (grnData: Partial<FrontendGRN>, shopId?: string):
     const apiData = convertFrontendToAPIGRN(grnData);
     
     // Debug log to see what's being sent
-    console.log('📦 Creating GRN with data:', JSON.stringify(apiData, null, 2));
-    console.log('📦 Supplier ID:', apiData.supplierId);
-    console.log('📦 Items count:', apiData.items?.length);
-    console.log('📦 First item:', apiData.items?.[0]);
+    // console.log('📦 Creating GRN with data:', JSON.stringify(apiData, null, 2));
+    // console.log('📦 Supplier ID:', apiData.supplierId);
+    // console.log('📦 Items count:', apiData.items?.length);
+    // console.log('📦 First item:', apiData.items?.[0]);
     
     const queryParams = new URLSearchParams();
     if (shopId) queryParams.append('shopId', shopId);

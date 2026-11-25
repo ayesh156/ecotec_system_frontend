@@ -51,7 +51,7 @@ export const reminderService = {
     if (shopId) {
       url += `?shopId=${shopId}`;
     }
-    console.log('🔍 Fetching reminders from:', url);
+    // console.log('🔍 Fetching reminders from:', url);
     
     const response = await fetchWithAuth(url, {
       method: 'GET',
@@ -65,7 +65,7 @@ export const reminderService = {
     }
     
     const data: ReminderListResponse = await response.json();
-    console.log('✅ Reminders loaded:', data);
+    // console.log('✅ Reminders loaded:', data);
     
     if (!data.success) {
       throw new Error('Failed to fetch reminders');
@@ -82,7 +82,7 @@ export const reminderService = {
     if (shopId) {
       url += `&shopId=${shopId}`;
     }
-    console.log('🔍 Fetching customer reminders from:', url);
+    // console.log('🔍 Fetching customer reminders from:', url);
     
     const response = await fetchWithAuth(url, {
       method: 'GET',
@@ -96,7 +96,7 @@ export const reminderService = {
     }
     
     const data: ReminderListResponse = await response.json();
-    console.log('✅ Customer reminders loaded:', data);
+    // console.log('✅ Customer reminders loaded:', data);
     
     if (!data.success) {
       throw new Error('Failed to fetch reminders');
@@ -194,7 +194,7 @@ export const grnReminderService = {
     if (shopId) {
       url += `?shopId=${shopId}`;
     }
-    console.log('🔍 Fetching GRN reminders from:', url);
+    // console.log('🔍 Fetching GRN reminders from:', url);
     
     const response = await fetchWithAuth(url, {
       method: 'GET',
@@ -208,7 +208,7 @@ export const grnReminderService = {
     }
     
     const data: GRNReminderListResponse = await response.json();
-    console.log('✅ GRN Reminders loaded:', data);
+    // console.log('✅ GRN Reminders loaded:', data);
     
     if (!data.success) {
       throw new Error('Failed to fetch GRN reminders');
@@ -228,7 +228,7 @@ export const grnReminderService = {
     if (reminder.shopId) {
       url += `?shopId=${reminder.shopId}`;
     }
-    console.log('📤 Creating GRN reminder:', url, reminder);
+    // console.log('📤 Creating GRN reminder:', url, reminder);
     
     const response = await fetchWithAuth(url, {
       method: 'POST',
@@ -242,7 +242,7 @@ export const grnReminderService = {
     }
     
     const data: CreateGRNReminderResponse = await response.json();
-    console.log('✅ GRN Reminder created:', data);
+    // console.log('✅ GRN Reminder created:', data);
     
     if (!data.success) {
       throw new Error('Failed to create GRN reminder');

@@ -30,20 +30,20 @@ import { SearchableSelect } from '../components/ui/searchable-select';
 // Helper to convert API Customer to frontend Customer format
 const convertAPICustomerToFrontend = (apiCustomer: APICustomer): Customer => ({
   id: apiCustomer.id,
-  name: apiCustomer.name,
+  name: apiCustomer.name || 'Unnamed Customer',
   email: apiCustomer.email || '',
   phone: apiCustomer.phone || '',
   address: apiCustomer.address || '',
-  creditBalance: apiCustomer.creditBalance || 0,
-  totalSpent: apiCustomer.totalSpent || 0,
-  totalOrders: apiCustomer.totalOrders || 0,
+  creditBalance: Number(apiCustomer.creditBalance) || 0,
+  totalSpent: Number(apiCustomer.totalSpent) || 0,
+  totalOrders: Number(apiCustomer.totalOrders) || 0,
   creditStatus: (apiCustomer.creditStatus?.toLowerCase() || 'clear') as 'clear' | 'active' | 'overdue',
   lastPurchase: apiCustomer.lastPurchase || undefined,
-  createdAt: apiCustomer.createdAt,
+  createdAt: apiCustomer.createdAt || new Date().toISOString(),
   notes: apiCustomer.notes || '',
   nic: apiCustomer.nic || '',
-  customerType: apiCustomer.customerType as 'REGULAR' | 'WHOLESALE' | 'DEALER' | 'CORPORATE' | 'VIP' || 'REGULAR',
-  creditLimit: apiCustomer.creditLimit || 0,
+  customerType: (apiCustomer.customerType as 'REGULAR' | 'WHOLESALE' | 'DEALER' | 'CORPORATE' | 'VIP') || 'REGULAR',
+  creditLimit: Number(apiCustomer.creditLimit) || 0,
   creditDueDate: apiCustomer.creditDueDate || undefined,
   paymentHistory: [],
 });
@@ -129,13 +129,7 @@ export const Customers: React.FC = () => {
   const effectiveShopWebsite = getFirstNonEmpty(branding?.website, (effectiveShop as any)?.website) || '';
   
   // Debug log to trace shop details (remove in production)
-  console.log('🏪 Shop Details Debug:', {
-    shopDetails: { name: shopDetails?.name, phone: shopDetails?.phone, address: shopDetails?.address },
-    branding: { name: branding?.name, phone: branding?.phone, address: branding?.address },
-    effectiveShop: { name: effectiveShop?.name, phone: effectiveShop?.phone, address: effectiveShop?.address },
-    resolved: { name: effectiveShopName, phone: effectiveShopPhone, address: effectiveShopAddress, website: effectiveShopWebsite }
-  });
-  
+
   // Location for receiving navigation state
   const location = useLocation();
 
@@ -254,8 +248,9 @@ export const Customers: React.FC = () => {
       
       const matchesStatus = statusFilter === 'all' || customer.creditStatus === statusFilter;
       
-      const matchesMinCredit = !minCreditBalance || customer.creditBalance >= parseFloat(minCreditBalance);
-      const matchesMaxCredit = !maxCreditBalance || customer.creditBalance <= parseFloat(maxCreditBalance);
+      const customerCredit = Number(customer.creditBalance) || 0;
+      const matchesMinCredit = !minCreditBalance || customerCredit >= parseFloat(minCreditBalance);
+      const matchesMaxCredit = !maxCreditBalance || customerCredit <= parseFloat(maxCreditBalance);
       
       const lastPurchaseDate = customer.lastPurchase ? new Date(customer.lastPurchase) : null;
       const matchesStartDate = !startDate || (lastPurchaseDate && lastPurchaseDate >= new Date(startDate));
@@ -335,7 +330,7 @@ export const Customers: React.FC = () => {
 
   // Statistics
   const stats = useMemo(() => {
-    const totalCredit = customers.reduce((sum, c) => sum + (c.creditBalance || 0), 0);
+    const totalCredit = customers.reduce((sum, c) => sum + (Number(c.creditBalance) || 0), 0);
     const overdueCount = customers.filter(c => c.creditStatus === 'overdue').length;
     const activeCount = customers.filter(c => c.creditStatus === 'active').length;
     const clearCount = customers.filter(c => c.creditStatus === 'clear').length;
@@ -517,7 +512,12 @@ export const Customers: React.FC = () => {
       });
       
       // Calculate totals from OVERDUE invoices only
-      const totalOverdueAmount = overdueInvoices.reduce((sum, inv) => sum + (inv.dueAmount ?? (inv.total - (inv.paidAmount || 0))), 0);
+      const totalOverdueAmount = overdueInvoices.reduce((sum, inv) => {
+        const due = inv.dueAmount !== undefined && inv.dueAmount !== null
+          ? Number(inv.dueAmount)
+          : (Number(inv.total || 0) - Number(inv.paidAmount || 0));
+        return sum + (due || 0);
+      }, 0);
       
       // Build overdue invoice list for message
       let invoiceDetails = '';
@@ -644,7 +644,12 @@ export const Customers: React.FC = () => {
       });
       
       // Calculate overdue totals
-      const totalOverdueAmount = overdueInvoices.reduce((sum, inv) => sum + (inv.dueAmount ?? (inv.total - (inv.paidAmount || 0))), 0);
+      const totalOverdueAmount = overdueInvoices.reduce((sum, inv) => {
+        const due = inv.dueAmount !== undefined && inv.dueAmount !== null
+          ? Number(inv.dueAmount)
+          : (Number(inv.total || 0) - Number(inv.paidAmount || 0));
+        return sum + (due || 0);
+      }, 0);
       
       // Calculate max days overdue
       let maxDaysOverdue = 0;
@@ -935,7 +940,7 @@ export const Customers: React.FC = () => {
       }
     }
 
-    console.log('💰 Bulk payment distributed:', paymentResults);
+    // console.log('💰 Bulk payment distributed:', paymentResults);
 
     // Reload invoices to get updated state
     await loadInvoices(customerId);
@@ -1226,7 +1231,7 @@ export const Customers: React.FC = () => {
         shopId: effectiveShopId, // For SUPER_ADMIN viewing shops
       });
       reminderCount = result.reminderCount;
-      console.log('✅ Reminder saved to database, count:', reminderCount);
+      // console.log('✅ Reminder saved to database, count:', reminderCount);
 
       // Update invoice in state with new reminder count
       setInvoices(prev => prev.map(inv => 

@@ -182,13 +182,7 @@ export const AIMonthlyAnalysis: React.FC = () => {
   // Generate AI Analysis
   const generateAnalysis = async () => {
     // Debug: Check API key status
-    const apiKey = geminiService.getApiKey();
-    console.log('API Key Status:', {
-      hasKey: !!apiKey,
-      keyLength: apiKey?.length || 0,
-      keyPrefix: apiKey?.substring(0, 10) + '...',
-    });
-    
+
     if (!geminiService.hasApiKey()) {
       setError('Please configure your Gemini API key in Settings to use AI analysis.');
       return;
@@ -208,7 +202,7 @@ export const AIMonthlyAnalysis: React.FC = () => {
         singlish: 'Respond in Singlish (Sinhala words written in English letters mixed with English). Example: "Revenue eka hondai, Rs. 6.9 million wage tiyenawa". Use casual, friendly Sri Lankan style.',
       };
 
-      const prompt = `You are a world-class business analyst for ECOTEC Computer Shop in Sri Lanka. Analyze the following January 2026 business metrics and provide actionable insights.
+      const prompt = `You are a world-class business analyst for Ecotec Computer Solutions in Sri Lanka. Analyze the following January 2026 business metrics and provide actionable insights.
 
 MONTHLY BUSINESS METRICS (January 2026):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

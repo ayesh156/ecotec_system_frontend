@@ -278,7 +278,7 @@ export const invoiceService = {
    * Create a new invoice
    */
   async create(data: CreateInvoiceData, shopId?: string): Promise<APIInvoice> {
-    console.log('📝 Creating invoice with data:', data);
+    // console.log('📝 Creating invoice with data:', data);
     const queryParams = shopId ? `?shopId=${shopId}` : '';
     const response = await fetchWithAuth(`${API_BASE_URL}/invoices${queryParams}`, {
       method: 'POST',
@@ -286,7 +286,7 @@ export const invoiceService = {
       body: JSON.stringify(data),
     });
     const result = await handleResponse<APIResponse<APIInvoice>>(response);
-    console.log('✅ Invoice created - DB ID:', result.data.id, 'Invoice Number:', result.data.invoiceNumber);
+    // console.log('✅ Invoice created - DB ID:', result.data.id, 'Invoice Number:', result.data.invoiceNumber);
     return result.data;
   },
 
@@ -294,7 +294,7 @@ export const invoiceService = {
    * Update an existing invoice
    */
   async update(id: string, data: UpdateInvoiceData, shopId?: string): Promise<APIInvoice> {
-    console.log('📝 Updating invoice with ID:', id, 'Data:', data);
+    // console.log('📝 Updating invoice with ID:', id, 'Data:', data);
     const queryParams = shopId ? `?shopId=${shopId}` : '';
     const response = await fetchWithAuth(`${API_BASE_URL}/invoices/${id}${queryParams}`, {
       method: 'PUT',
@@ -499,30 +499,34 @@ export const invoiceService = {
 import type { Invoice, InvoiceItem, InvoicePayment } from '../data/mockData';
 
 export const convertAPIInvoiceToFrontend = (apiInvoice: APIInvoice): Invoice => {
-  console.log('🔄 Converting invoice - DB ID:', apiInvoice.id, 'Invoice Number:', apiInvoice.invoiceNumber);
+  // console.log('🔄 Converting invoice - DB ID:', apiInvoice.id, 'Invoice Number:', apiInvoice.invoiceNumber);
+  const resolvedCustomerName = typeof apiInvoice.customer === 'object' && apiInvoice.customer !== null
+    ? (apiInvoice.customer as { name?: string }).name || apiInvoice.customerName || 'Walk-in Customer'
+    : (apiInvoice.customerName || (typeof apiInvoice.customer === 'string' ? apiInvoice.customer : 'Walk-in Customer'));
+
   return {
     id: apiInvoice.invoiceNumber || apiInvoice.id,
     apiId: apiInvoice.id, // Store actual database UUID for API operations
     customerId: apiInvoice.customerId,
-    customerName: apiInvoice.customerName,
-    items: apiInvoice.items.map((item): InvoiceItem => ({
+    customerName: resolvedCustomerName,
+    items: (apiInvoice.items || []).map((item): InvoiceItem => ({
       productId: item.productId,
-      productName: item.productName,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-      originalPrice: item.originalPrice,
-      total: item.total,
+      productName: item.productName || 'Unknown Item',
+      quantity: Number(item.quantity) || 0,
+      unitPrice: Number(item.unitPrice) || 0,
+      originalPrice: item.originalPrice !== undefined && item.originalPrice !== null ? Number(item.originalPrice) : undefined,
+      total: Number(item.total) || 0,
       warrantyDueDate: item.warrantyDueDate,
     })),
-    subtotal: apiInvoice.subtotal,
-    tax: apiInvoice.tax,
-    discount: apiInvoice.discount || 0,
-    total: apiInvoice.total,
+    subtotal: Number(apiInvoice.subtotal) || 0,
+    tax: Number(apiInvoice.tax) || 0,
+    discount: Number(apiInvoice.discount) || 0,
+    total: Number(apiInvoice.total) || 0,
     status: normalizeStatus(apiInvoice.status),
-    paidAmount: apiInvoice.paidAmount,
-    dueAmount: apiInvoice.dueAmount,
-    date: apiInvoice.date,
-    dueDate: apiInvoice.dueDate,
+    paidAmount: Number(apiInvoice.paidAmount) || 0,
+    dueAmount: Number(apiInvoice.dueAmount) || 0,
+    date: apiInvoice.date || new Date().toISOString(),
+    dueDate: apiInvoice.dueDate || new Date().toISOString(),
     paymentMethod: normalizePaymentMethod(apiInvoice.paymentMethod),
     salesChannel: normalizeSalesChannel(apiInvoice.salesChannel),
     notes: apiInvoice.notes,
@@ -538,8 +542,8 @@ export const convertAPIInvoiceToFrontend = (apiInvoice: APIInvoice): Invoice => 
       return {
         id: payment.id,
         invoiceId: payment.invoiceId,
-        amount: payment.amount,
-        paymentDate: payment.paymentDate,
+        amount: Number(payment.amount) || 0,
+        paymentDate: payment.paymentDate || new Date().toISOString(),
         paymentMethod: method,
         notes: payment.notes,
       };
@@ -547,9 +551,9 @@ export const convertAPIInvoiceToFrontend = (apiInvoice: APIInvoice): Invoice => 
     lastPaymentDate: apiInvoice.payments?.length 
       ? apiInvoice.payments[0].paymentDate 
       : undefined,
-    reminderCount: apiInvoice.reminderCount || 0,
-    friendlyReminderCount: apiInvoice.friendlyReminderCount || 0,
-    urgentReminderCount: apiInvoice.urgentReminderCount || 0,
+    reminderCount: Number(apiInvoice.reminderCount) || 0,
+    friendlyReminderCount: Number(apiInvoice.friendlyReminderCount) || 0,
+    urgentReminderCount: Number(apiInvoice.urgentReminderCount) || 0,
     emailSent: apiInvoice.emailSent || false,
     emailSentAt: apiInvoice.emailSentAt,
     customer: apiInvoice.customer,

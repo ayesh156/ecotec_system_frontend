@@ -333,7 +333,7 @@ export const BrandFormModal: React.FC<BrandFormModalProps> = ({
       
       // Delete old Supabase image if replacing with new one or removing
       if ((hasNewImage || imageWasRemoved) && originalImageUrl && isSupabaseUrl(originalImageUrl) && isSupabaseConfigured()) {
-        console.log('🗑️ Deleting old brand image from Supabase:', originalImageUrl);
+        // console.log('🗑️ Deleting old brand image from Supabase:', originalImageUrl);
         await deleteBrandImage(originalImageUrl);
       }
       
@@ -347,7 +347,7 @@ export const BrandFormModal: React.FC<BrandFormModalProps> = ({
         
         if (uploadResult.success && uploadResult.url) {
           finalImageUrl = uploadResult.url;
-          console.log('✅ Brand image uploaded to Supabase:', finalImageUrl);
+          // console.log('✅ Brand image uploaded to Supabase:', finalImageUrl);
         } else if (uploadResult.error) {
           console.warn('Image upload to Supabase failed, using base64:', uploadResult.error);
           // Continue with base64 as fallback
@@ -359,7 +359,7 @@ export const BrandFormModal: React.FC<BrandFormModalProps> = ({
         
         if (uploadResult.success && uploadResult.url) {
           finalImageUrl = uploadResult.url;
-          console.log('✅ Brand image (from base64) uploaded to Supabase:', finalImageUrl);
+          // console.log('✅ Brand image (from base64) uploaded to Supabase:', finalImageUrl);
         }
       }
       
@@ -421,7 +421,7 @@ export const BrandFormModal: React.FC<BrandFormModalProps> = ({
         setBrandSuggestions(filtered);
         setShowSuggestions(filtered.length > 0);
       } catch (error) {
-        console.log('Failed to fetch suggestions:', error);
+        // console.log('Failed to fetch suggestions:', error);
         setBrandSuggestions([]);
         setShowSuggestions(false);
       } finally {

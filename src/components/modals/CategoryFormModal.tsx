@@ -382,7 +382,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
         setCategorySuggestions(filtered);
         setShowSuggestions(filtered.length > 0);
       } catch (error) {
-        console.log('Failed to fetch suggestions:', error);
+        // console.log('Failed to fetch suggestions:', error);
         setCategorySuggestions([]);
         setShowSuggestions(false);
       } finally {

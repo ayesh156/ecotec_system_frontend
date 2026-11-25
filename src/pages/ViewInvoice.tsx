@@ -102,11 +102,11 @@ export const ViewInvoice: React.FC = () => {
         setInvoices([convertedInvoice]);
         setApiInvoiceId(apiInvoice.id); // Store actual API ID
         setIsUsingAPI(true);
-        console.log('✅ Loaded invoice from API:', convertedInvoice.id);
+        // console.log('✅ Loaded invoice from API:', convertedInvoice.id);
       } else {
         // Invoice not found
         setIsUsingAPI(false);
-        console.log('⚠️ Invoice not found in API');
+        // console.log('⚠️ Invoice not found in API');
       }
     } catch (error) {
       console.warn('⚠️ API not available:', error);
@@ -417,7 +417,7 @@ export const ViewInvoice: React.FC = () => {
             shopId: effectiveShopId,
           });
           reminderCount = result.reminderCount;
-          console.log('✅ Reminder saved to database, count:', reminderCount);
+          // console.log('✅ Reminder saved to database, count:', reminderCount);
         } catch (error) {
           console.warn('⚠️ Could not save reminder to database:', error);
           // Continue anyway - local tracking will still work
@@ -491,7 +491,7 @@ export const ViewInvoice: React.FC = () => {
         toast.success('Payment recorded successfully', {
           description: `Rs. ${amount.toLocaleString()} payment added to invoice #${invoiceId}.`,
         });
-        console.log('✅ Payment recorded via API');
+        // console.log('✅ Payment recorded via API');
         // Don't close modal here - let success animation play
         return;
       } catch (error) {
@@ -558,7 +558,7 @@ export const ViewInvoice: React.FC = () => {
           const change = changes.find(c => c.productId === product.id);
           if (change) {
             const newStock = Math.max(0, product.stock + change.quantityDelta);
-            console.log(`📦 Updated ${product.name} stock: ${product.stock} → ${newStock} (delta: ${change.quantityDelta})`);
+            // console.log(`📦 Updated ${product.name} stock: ${product.stock} → ${newStock} (delta: ${change.quantityDelta})`);
             return { ...product, stock: newStock };
           }
           return product;
@@ -663,7 +663,7 @@ export const ViewInvoice: React.FC = () => {
           scale: 1.5,   // Reduced scale for smaller file size
           margin: 5,
         });
-        console.log('📧 PDF generated, size:', pdfBase64?.length || 0, 'bytes');
+        // console.log('📧 PDF generated, size:', pdfBase64?.length || 0, 'bytes');
       } catch (pdfError) {
         console.warn('⚠️ PDF generation failed, will send email without PDF:', pdfError);
         pdfBase64 = undefined;
@@ -1253,13 +1253,13 @@ Thank you for your business! 🙏`;
                 <div>
                   <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 mb-0.5 sm:mb-2">
                     <Monitor className="w-3.5 h-3.5 sm:w-5 sm:h-5 md:w-8 md:h-8" />
-                    <h2 className="text-base sm:text-xl md:text-2xl lg:text-3xl font-bold tracking-tight">ECOTEC</h2>
+                    <h2 className="text-base sm:text-xl md:text-2xl lg:text-3xl font-bold tracking-tight">Ecotec Computer Solutions</h2>
                   </div>
                   <p className="text-emerald-200 text-[9px] sm:text-xs md:text-sm mt-0.5 sm:mt-1 tracking-widest">COMPUTER SOLUTIONS</p>
                   <div className="mt-1 sm:mt-3 md:mt-4 text-emerald-100 text-[9px] sm:text-xs md:text-sm space-y-0.5">
-                    <p className="flex items-center gap-1 sm:gap-1.5 md:gap-2"><MapPin className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0" /> Main Street, Colombo 03</p>
-                    <p className="flex items-center gap-1 sm:gap-1.5 md:gap-2"><Phone className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0" /> 011-2345678 • 077-1234567</p>
-                    <p className="flex items-center gap-1 sm:gap-1.5 md:gap-2 hidden sm:flex"><Mail className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0" /> info@ecotec.lk</p>
+                    <p className="flex items-center gap-1 sm:gap-1.5 md:gap-2"><MapPin className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0" /> No.09, Mulatiyana Junction, Mulatiyana, Matara, Sri Lanka, 81071</p>
+                    <p className="flex items-center gap-1 sm:gap-1.5 md:gap-2"><Phone className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0" /> 071 145 3382</p>
+                    <p className="flex items-center gap-1 sm:gap-1.5 md:gap-2 sm:flex"><Mail className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0" /> ecoteccomputersolutions@gmail.com</p>
                   </div>
                 </div>
                 <div className="flex flex-col items-end text-right">
@@ -1635,10 +1635,10 @@ Thank you for your business! 🙏`;
                 Thank you for your business!
               </p>
               <p className={`text-center text-[8px] sm:text-[10px] md:text-xs mt-0.5 sm:mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-slate-500'}`}>
-                ECOTEC Computer Solutions • Main Street, Colombo 03 • 📞 011-2345678 / 077-1234567 • info@ecotec.lk
+                Ecotec Computer Solutions • No.09, Mulatiyana Junction, Mulatiyana, Matara, Sri Lanka, 81071 • 📞 071 145 3382 • ecoteccomputersolutions@gmail.com
               </p>
               <p className={`text-center text-[7px] sm:text-[9px] md:text-[10px] mt-0.5 sm:mt-1 md:mt-2 ${theme === 'dark' ? 'text-slate-600' : 'text-slate-400'}`}>
-                © 2025 Powered by <span className="font-semibold">ECOTEC</span>
+                © 2026 Powered by <span className="font-semibold">Ecotec Computer Solutions</span>
               </p>
             </div>
           </div>
@@ -2006,7 +2006,7 @@ Thank you for your business! 🙏`;
             @media print {
               @page {
                 size: A4 portrait;
-                margin: 10mm 12mm;
+                margin: 8mm 10mm;
               }
               body * { visibility: hidden; }
               .print-area, .print-area * { visibility: visible; }

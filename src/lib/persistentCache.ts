@@ -140,7 +140,7 @@ export function invalidateShopCaches(shopId: string): void {
 }
 
 /**
- * Clear all ECOTEC caches
+ * Clear all Microvision caches
  */
 export function clearAllCaches(): void {
   const keysToRemove: string[] = [];

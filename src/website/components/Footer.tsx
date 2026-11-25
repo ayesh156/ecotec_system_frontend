@@ -24,7 +24,7 @@ export default function Footer() {
       component="footer"
       sx={{
         background: 'linear-gradient(180deg, #0a0a0c 0%, #060608 100%)',
-        borderTop: '1px solid rgba(0, 200, 83, 0.1)',
+        borderTop: '1px solid rgba(16, 185, 129, 0.12)',
         pt: 8,
         pb: 4,
         mt: 'auto',
@@ -38,13 +38,15 @@ export default function Footer() {
               <Box
                 component="img"
                 src="/logo.png"
-                alt="Ecotec Logo"
+                alt="Ecotec Computer Solutions Logo"
                 sx={{
                   width: 48,
                   height: 48,
-                  borderRadius: '50%',
-                  objectFit: 'cover',
-                  boxShadow: '0 0 25px rgba(0, 200, 83, 0.3)',
+                  borderRadius: 2,
+                  objectFit: 'contain',
+                  p: 0.4,
+                  backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                  boxShadow: '0 0 25px rgba(16, 185, 129, 0.25)',
                 }}
               />
               <Box>
@@ -53,7 +55,7 @@ export default function Footer() {
                   sx={{
                     fontFamily: "'Outfit', sans-serif",
                     fontWeight: 800,
-                    background: 'linear-gradient(135deg, #00C853, #69F0AE)',
+                    background: 'linear-gradient(135deg, #10b981, #34d399)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                     lineHeight: 1.2,
@@ -96,8 +98,8 @@ export default function Footer() {
                   backgroundColor: 'rgba(255, 255, 255, 0.04)',
                   border: '1px solid rgba(255, 255, 255, 0.06)',
                   '&:hover': {
-                    backgroundColor: 'rgba(0, 200, 83, 0.1)',
-                    color: '#00C853',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    color: '#10b981',
                     borderColor: 'rgba(0, 200, 83, 0.3)',
                   },
                 }}
@@ -113,8 +115,8 @@ export default function Footer() {
                   backgroundColor: 'rgba(255, 255, 255, 0.04)',
                   border: '1px solid rgba(255, 255, 255, 0.06)',
                   '&:hover': {
-                    backgroundColor: 'rgba(0, 200, 83, 0.1)',
-                    color: '#00C853',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    color: '#10b981',
                     borderColor: 'rgba(0, 200, 83, 0.3)',
                   },
                 }}
@@ -130,8 +132,8 @@ export default function Footer() {
                   backgroundColor: 'rgba(255, 255, 255, 0.04)',
                   border: '1px solid rgba(255, 255, 255, 0.06)',
                   '&:hover': {
-                    backgroundColor: 'rgba(0, 200, 83, 0.1)',
-                    color: '#00C853',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    color: '#10b981',
                     borderColor: 'rgba(0, 200, 83, 0.3)',
                   },
                 }}
@@ -160,7 +162,7 @@ export default function Footer() {
                   width: 30,
                   height: 2,
                   borderRadius: 1,
-                  background: 'linear-gradient(90deg, #00C853, transparent)',
+                  background: 'linear-gradient(90deg, #10b981, transparent)',
                 },
               }}
             >
@@ -180,7 +182,7 @@ export default function Footer() {
                         fontSize: '0.9rem',
                         transition: 'all 0.3s ease',
                         '&:hover': {
-                          color: '#00C853',
+                          color: '#10b981',
                           transform: 'translateX(4px)',
                         },
                         display: 'inline-block',
@@ -213,7 +215,7 @@ export default function Footer() {
                   width: 30,
                   height: 2,
                   borderRadius: 1,
-                  background: 'linear-gradient(90deg, #00C853, transparent)',
+                  background: 'linear-gradient(90deg, #10b981, transparent)',
                 },
               }}
             >
@@ -238,7 +240,7 @@ export default function Footer() {
                       fontSize: '0.9rem',
                       transition: 'all 0.3s ease',
                       '&:hover': {
-                        color: '#00C853',
+                        color: '#10b981',
                         transform: 'translateX(4px)',
                       },
                       display: 'inline-block',
@@ -270,7 +272,7 @@ export default function Footer() {
                   width: 30,
                   height: 2,
                   borderRadius: 1,
-                  background: 'linear-gradient(90deg, #00C853, transparent)',
+                  background: 'linear-gradient(90deg, #10b981, transparent)',
                 },
               }}
             >
@@ -279,26 +281,26 @@ export default function Footer() {
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                 <LocationOn
-                  sx={{ color: '#00C853', fontSize: 20, mt: 0.3, flexShrink: 0 }}
+                  sx={{ color: '#10b981', fontSize: 20, mt: 0.3, flexShrink: 0 }}
                 />
                 <Typography sx={{ color: '#9a9aa0', fontSize: '0.9rem', lineHeight: 1.6 }}>
                   {storeInfo.address}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Phone sx={{ color: '#00C853', fontSize: 20 }} />
+                <Phone sx={{ color: '#10b981', fontSize: 20 }} />
                 <Typography sx={{ color: '#9a9aa0', fontSize: '0.9rem' }}>
                   {storeInfo.phone}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Email sx={{ color: '#00C853', fontSize: 20 }} />
+                <Email sx={{ color: '#10b981', fontSize: 20 }} />
                 <Typography sx={{ color: '#9a9aa0', fontSize: '0.9rem' }}>
                   {storeInfo.email}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                <AccessTime sx={{ color: '#00C853', fontSize: 20, mt: 0.3 }} />
+                <AccessTime sx={{ color: '#10b981', fontSize: 20, mt: 0.3 }} />
                 <Box>
                   <Typography sx={{ color: '#9a9aa0', fontSize: '0.85rem' }}>
                     Mon-Fri: {storeInfo.hours.weekdays}
@@ -343,7 +345,7 @@ export default function Footer() {
                   color: '#6e6e73',
                   fontSize: '0.8rem',
                   cursor: 'pointer',
-                  '&:hover': { color: '#00C853' },
+                  '&:hover': { color: '#10b981' },
                 }}
               >
                 {item}

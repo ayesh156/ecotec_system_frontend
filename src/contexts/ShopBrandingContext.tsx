@@ -9,12 +9,15 @@ import { useAuth } from './AuthContext';
 export interface ShopBranding {
   id: string;
   name: string;
-  subName?: string; // e.g., "SOLUTIONS" under "ECO SYSTEM COMPUTER"
+  subName?: string;
   logo?: string; // URL or base64 data
   address?: string;
   phone?: string;
   email?: string;
   website?: string;
+  instagram?: string;
+  tiktok?: string;
+  youtube?: string;
   tagline?: string; // e.g., "Computer Solutions"
   themeMode?: string; // 'dark' | 'light'
   accentColor?: string; // 'emerald' | 'blue' | 'purple' | 'rose' | 'amber' | 'indigo'
@@ -38,14 +41,17 @@ interface ShopBrandingProviderProps {
 // Default branding values
 const DEFAULT_BRANDING: ShopBranding = {
   id: '',
-  name: 'ECO SYSTEM COMPUTER',
-  subName: 'SOLUTIONS',
-  logo: undefined,
-  address: 'No.14, Mulatiyana junction, Mulatiyana, Matara.',
-  phone: '0711453111',
-  email: 'ecosystemcomputersolutions@gmail.com',
+  name: 'Ecotec Computer Solutions',
+  subName: 'Computer Solutions',
+  logo: '/logo.png',
+  address: 'No.09, Mulatiyana Junction, Mulatiyana, Matara, Sri Lanka, 81071',
+  phone: '071 145 3382',
+  email: 'ecoteccomputersolutions@gmail.com',
   website: '',
-  tagline: 'Computer Solutions',
+  instagram: 'ecoteccomputersolutions',
+  tiktok: '@ecoteccomputersolutions',
+  youtube: '@ecoteccomputersolutions',
+  tagline: 'Your Ultimate Tech Destination',
   themeMode: 'dark',
   accentColor: 'emerald',
 };
@@ -81,11 +87,14 @@ async function fetchShopBranding(_shopId: string, token: string): Promise<ShopBr
     id: shop.id,
     name: shop.name || DEFAULT_BRANDING.name,
     subName: shop.subName || DEFAULT_BRANDING.subName,
-    logo: shop.logo || undefined,
+    logo: shop.logo || DEFAULT_BRANDING.logo,
     address: shop.address || DEFAULT_BRANDING.address,
     phone: shop.phone || DEFAULT_BRANDING.phone,
     email: shop.email || DEFAULT_BRANDING.email,
     website: shop.website || '',
+    instagram: shop.instagram || DEFAULT_BRANDING.instagram,
+    tiktok: shop.tiktok || DEFAULT_BRANDING.tiktok,
+    youtube: shop.youtube || DEFAULT_BRANDING.youtube,
     tagline: shop.tagline || DEFAULT_BRANDING.tagline,
     themeMode: shop.themeMode || 'dark',
     accentColor: shop.accentColor || 'emerald',
@@ -129,11 +138,14 @@ async function updateShopBranding(
     id: shop.id,
     name: shop.name || DEFAULT_BRANDING.name,
     subName: shop.subName || DEFAULT_BRANDING.subName,
-    logo: shop.logo || undefined,
+    logo: shop.logo || DEFAULT_BRANDING.logo,
     address: shop.address || DEFAULT_BRANDING.address,
     phone: shop.phone || DEFAULT_BRANDING.phone,
     email: shop.email || DEFAULT_BRANDING.email,
     website: shop.website || '',
+    instagram: shop.instagram || DEFAULT_BRANDING.instagram,
+    tiktok: shop.tiktok || DEFAULT_BRANDING.tiktok,
+    youtube: shop.youtube || DEFAULT_BRANDING.youtube,
     tagline: shop.tagline || DEFAULT_BRANDING.tagline,
     themeMode: shop.themeMode || 'dark',
     accentColor: shop.accentColor || 'emerald',

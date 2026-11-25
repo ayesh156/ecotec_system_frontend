@@ -96,7 +96,7 @@ const testimonials = [
     role: 'Small Business Owner',
     avatar: 'SP',
     rating: 5,
-    text: 'Ecotec built me a custom workstation that handles all my design needs. Exceptional build quality and outstanding after-sales support!',
+    text: 'Ecotec Computer Solutions built me a custom workstation that handles all my design needs. Exceptional build quality and outstanding after-sales support!',
   },
   {
     id: 2,
@@ -104,7 +104,7 @@ const testimonials = [
     role: 'Gaming Enthusiast',
     avatar: 'NF',
     rating: 5,
-    text: 'Got my gaming rig from Ecotec. They understood exactly what I needed and built a beast of a machine within my budget. Highly recommend!',
+    text: 'Got my gaming rig from Ecotec Computer Solutions. They understood exactly what I needed and built a beast of a machine within my budget. Highly recommend!',
   },
   {
     id: 3,
@@ -112,7 +112,7 @@ const testimonials = [
     role: 'School IT Administrator',
     avatar: 'PS',
     rating: 5,
-    text: 'We ve been sourcing all our computer hardware from Ecotec for our school. Reliable products, competitive prices, and they always deliver on time.',
+    text: 'We ve been sourcing all our computer hardware from Ecotec Computer Solutions for our school. Reliable products, competitive prices, and they always deliver on time.',
   },
 ];
 
@@ -123,8 +123,8 @@ export default function Home() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${API_BASE_URL}/public/categories`).then(r => r.json()),
-      fetch(`${API_BASE_URL}/public/products?limit=8&sortBy=name&sortOrder=asc`).then(r => r.json()),
+      fetch(`${API_BASE_URL}/public/categories`, { cache: 'no-store' }).then(r => r.json()),
+      fetch(`${API_BASE_URL}/public/products?limit=8&sortBy=name&sortOrder=asc`, { cache: 'no-store' }).then(r => r.json()),
     ])
       .then(([catRes, prodRes]) => {
         if (catRes.success) {
@@ -212,7 +212,7 @@ export default function Home() {
           <Box>
             <Typography
               sx={{
-                color: '#00C853',
+                color: '#10b981',
                 fontWeight: 700,
                 letterSpacing: '3px',
                 mb: 3,
@@ -240,14 +240,13 @@ export default function Home() {
               <Box
                 component="span"
                 sx={{
-                  background: 'linear-gradient(135deg, #00C853, #69F0AE)',
+                  background: 'linear-gradient(135deg, #10b981, #34d399)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                 }}
               >
-                COMPUTER
-              </Box>{' '}
-              SOLUTIONS
+                COMPUTER SOLUTIONS
+              </Box>
             </Typography>
 
             <Typography
@@ -277,10 +276,10 @@ export default function Home() {
                   fontSize: '1.1rem',
                   borderRadius: 3,
                   fontWeight: 700,
-                  background: 'linear-gradient(135deg, #00C853, #00E676)',
+                  background: 'linear-gradient(135deg, #10b981, #34d399)',
                   boxShadow: '0 8px 30px rgba(0,200,83,0.4)',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #00a847, #00C853)',
+                    background: 'linear-gradient(135deg, #059669, #10b981)',
                     boxShadow: '0 12px 35px rgba(0,200,83,0.6)',
                     transform: 'translateY(-3px)',
                   },
@@ -304,8 +303,8 @@ export default function Home() {
                   color: '#fff',
                   '&:hover': {
                     borderWidth: 2,
-                    borderColor: '#00C853',
-                    backgroundColor: 'rgba(0,200,83,0.1)',
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(37,99,235,0.12)',
                     transform: 'translateY(-3px)',
                   },
                 }}
@@ -344,7 +343,7 @@ export default function Home() {
       <Box sx={{ py: 10, position: 'relative', zIndex: 2, width: '100%', px: { xs: 2, sm: 4, md: 6, lg: 8 } }}>
         <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <Box>
-            <Typography sx={{ color: '#00C853', fontWeight: 600, letterSpacing: '1px', mb: 1, textTransform: 'uppercase', fontSize: '0.85rem' }}>
+            <Typography sx={{ color: '#10b981', fontWeight: 600, letterSpacing: '1px', mb: 1, textTransform: 'uppercase', fontSize: '0.85rem' }}>
               Browse by Category
             </Typography>
             <Typography variant="h2" sx={{ color: '#fff', fontSize: { xs: '2rem', md: '2.5rem' } }}>
@@ -379,8 +378,8 @@ export default function Home() {
                       animation: `fadeInUp 0.6s ease-out ${index * 100}ms both`,
                       '&:hover': {
                         transform: 'translateY(-10px)',
-                        borderColor: 'rgba(0, 200, 83, 0.4)',
-                        boxShadow: '0 20px 40px rgba(0, 200, 83, 0.1)',
+                        borderColor: 'rgba(37, 99, 235, 0.4)',
+                        boxShadow: '0 20px 40px rgba(16, 185, 129, 0.12)',
                         '& .cat-image': {
                           transform: 'scale(1.1)',
                         },
@@ -441,7 +440,7 @@ export default function Home() {
       <Box sx={{ py: 10, background: '#121214', width: '100%', px: { xs: 2, sm: 4, md: 6, lg: 8 } }}>
         <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 2 }}>
           <Box>
-            <Typography sx={{ color: '#00C853', fontWeight: 600, letterSpacing: '1px', mb: 1, textTransform: 'uppercase', fontSize: '0.85rem' }}>
+            <Typography sx={{ color: '#10b981', fontWeight: 600, letterSpacing: '1px', mb: 1, textTransform: 'uppercase', fontSize: '0.85rem' }}>
               Handpicked Deals
             </Typography>
             <Typography variant="h2" sx={{ color: '#fff', fontSize: { xs: '2rem', md: '2.5rem' } }}>
@@ -452,7 +451,7 @@ export default function Home() {
             component={Link}
             to="/products"
             endIcon={<ArrowForward />}
-            sx={{ color: '#00C853', '&:hover': { backgroundColor: 'rgba(0, 200, 83, 0.1)' } }}
+            sx={{ color: '#10b981', '&:hover': { backgroundColor: 'rgba(16, 185, 129, 0.12)' } }}
           >
             View All Products
           </Button>
@@ -476,8 +475,8 @@ export default function Home() {
       {/* Why Choose Us */}
       <Box sx={{ py: 12, position: 'relative', width: '100%', px: { xs: 2, sm: 4, md: 6, lg: 8 } }}>
         <Box sx={{ textAlign: 'center', mb: 8 }}>
-          <Typography sx={{ color: '#00C853', fontWeight: 600, letterSpacing: '1px', mb: 1, textTransform: 'uppercase', fontSize: '0.85rem' }}>
-            Why Ecotec
+          <Typography sx={{ color: '#10b981', fontWeight: 600, letterSpacing: '1px', mb: 1, textTransform: 'uppercase', fontSize: '0.85rem' }}>
+            Why Ecotec Computer Solutions
           </Typography>
           <Typography variant="h2" sx={{ color: '#fff', fontSize: { xs: '2rem', md: '2.5rem' } }}>
             The Best Choice for Tech
@@ -511,8 +510,8 @@ export default function Home() {
                     width: 60,
                     height: 60,
                     borderRadius: '50%',
-                    background: 'rgba(0, 200, 83, 0.1)',
-                    color: '#00C853',
+                    background: 'rgba(16, 185, 129, 0.12)',
+                    color: '#10b981',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -563,12 +562,12 @@ export default function Home() {
                   "{review.text}"
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar sx={{ background: 'linear-gradient(135deg, #00C853, #00E676)', color: '#fff', fontWeight: 700 }}>
+                  <Avatar sx={{ background: 'linear-gradient(135deg, #10b981, #34d399)', color: '#fff', fontWeight: 700 }}>
                     {review.avatar}
                   </Avatar>
                   <Box>
                     <Typography sx={{ color: '#fff', fontWeight: 600 }}>{review.name}</Typography>
-                    <Typography sx={{ color: '#00C853', fontSize: '0.85rem' }}>{review.role}</Typography>
+                    <Typography sx={{ color: '#10b981', fontSize: '0.85rem' }}>{review.role}</Typography>
                   </Box>
                 </Box>
               </Card>

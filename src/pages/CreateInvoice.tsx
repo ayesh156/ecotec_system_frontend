@@ -94,11 +94,11 @@ export const CreateInvoice: React.FC = () => {
         
         if (loadedCustomers.length > 0) {
           setCustomers(loadedCustomers);
-          console.log('✅ Loaded customers:', loadedCustomers.length);
+          // console.log('✅ Loaded customers:', loadedCustomers.length);
         }
         if (loadedProducts.length > 0) {
           setProducts(loadedProducts);
-          console.log('✅ Loaded products:', loadedProducts.length);
+          // console.log('✅ Loaded products:', loadedProducts.length);
         }
         setIsUsingAPI(true);
       } catch (error) {
@@ -490,14 +490,15 @@ export const CreateInvoice: React.FC = () => {
     setItems(items.filter((i) => i.productId !== productId));
   };
 
-  // Calculations
-  const subtotal = items.reduce((sum, item) => sum + (Number(item.total) || (Number(item.quantity) * Number(item.unitPrice))), 0);
-  const discountAmount = discountType === 'percentage' 
-    ? subtotal * (discount / 100) 
-    : discountType === 'fixed' ? discount : 0;
-  const taxableAmount = subtotal - discountAmount;
-  const tax = enableTax ? taxableAmount * (taxRate / 100) : 0;
-  const total = taxableAmount + tax;
+  // Calculations (clamped so discount never exceeds subtotal and net total is never negative)
+  const subtotal = Math.max(0, items.reduce((sum, item) => sum + (Number(item.total) || (Number(item.quantity) * Number(item.unitPrice))), 0));
+  const rawDiscountAmount = discountType === 'percentage' 
+    ? subtotal * (Math.min(100, Math.max(0, Number(discount) || 0)) / 100) 
+    : discountType === 'fixed' ? Math.max(0, Number(discount) || 0) : 0;
+  const discountAmount = Math.min(subtotal, rawDiscountAmount);
+  const taxableAmount = Math.max(0, subtotal - discountAmount);
+  const tax = enableTax ? Math.max(0, taxableAmount * (Math.max(0, Number(taxRate) || 0) / 100)) : 0;
+  const total = Math.max(0, taxableAmount + tax);
 
   // State for API submission
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -567,13 +568,13 @@ export const CreateInvoice: React.FC = () => {
         notes: undefined,
       };
       
-      console.log('📤 Sending invoice data to API:', JSON.stringify(invoiceData, null, 2));
+      // console.log('📤 Sending invoice data to API:', JSON.stringify(invoiceData, null, 2));
       
       // Try API for all invoices (including walk-in with null customerId)
       // Pass shopId for SuperAdmin viewing other shops
       const apiInvoice = await invoiceService.create(invoiceData, currentShopId || undefined);
 
-      console.log('✅ Invoice created via API:', apiInvoice.invoiceNumber);
+      // console.log('✅ Invoice created via API:', apiInvoice.invoiceNumber);
       
       toast.success('Invoice created successfully', {
         description: `Invoice #${apiInvoice.invoiceNumber} has been created.`,
@@ -591,7 +592,7 @@ export const CreateInvoice: React.FC = () => {
           const soldItem = items.find(item => item.productId === product.id);
           if (soldItem) {
             const newStock = Math.max(0, product.stock - soldItem.quantity);
-            console.log(`📦 Updated ${product.name} stock: ${product.stock} → ${newStock} (sold: -${soldItem.quantity})`);
+            // console.log(`📦 Updated ${product.name} stock: ${product.stock} → ${newStock} (sold: -${soldItem.quantity})`);
             return { ...product, stock: newStock };
           }
           return product;

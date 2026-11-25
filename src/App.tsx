@@ -22,6 +22,7 @@ import ProductsPage from './website/pages/Products';
 import ServicesPage from './website/pages/Services';
 import About from './website/pages/About';
 import Contact from './website/pages/Contact';
+import ProductDetail from './website/pages/ProductDetail';
 
 // Eager load Dashboard (landing page) and Auth pages
 import { Dashboard } from './pages/Dashboard';
@@ -202,6 +203,7 @@ function App() {
                     <Route element={<PublicLayout />}>
                       <Route path="/" element={<Home />} />
                       <Route path="/products" element={<ProductsPage />} />
+                      <Route path="/products/:id" element={<ProductDetail />} />
                       <Route path="/services" element={<ServicesPage />} />
                       <Route path="/about" element={<About />} />
                       <Route path="/contact" element={<Contact />} />

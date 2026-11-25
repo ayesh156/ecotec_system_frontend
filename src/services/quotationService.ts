@@ -254,15 +254,28 @@ export const convertAPIQuotationToFrontend = (apiQuotation: APIQuotation): Quota
     CONVERTED: 'converted',
   };
 
+  const customerName = typeof apiQuotation.customer === 'object' && apiQuotation.customer !== null
+    ? (apiQuotation.customer as { name?: string }).name || ''
+    : (typeof (apiQuotation as any).customerName === 'string' ? (apiQuotation as any).customerName : '');
+
+  const customerPhone = typeof apiQuotation.customer === 'object' && apiQuotation.customer !== null
+    ? (apiQuotation.customer as { phone?: string }).phone || ''
+    : (typeof (apiQuotation as any).customerPhone === 'string' ? (apiQuotation as any).customerPhone : '');
+
+  const subtotal = Number(apiQuotation.subtotal) || 0;
+  const discountTotal = Number(apiQuotation.discountTotal) || 0;
+  const taxTotal = Number(apiQuotation.taxTotal) || 0;
+  const grandTotal = Number(apiQuotation.grandTotal) || 0;
+
   return {
     id: apiQuotation.quotationNumber || apiQuotation.id,
     apiId: apiQuotation.id,
     quotationNumber: apiQuotation.quotationNumber,
     customerId: apiQuotation.customerId,
-    customerName: apiQuotation.customer?.name || '',
-    customerPhone: apiQuotation.customer?.phone || '',
-    customerEmail: apiQuotation.customer?.email,
-    customerAddress: apiQuotation.customer?.address,
+    customerName,
+    customerPhone,
+    customerEmail: typeof apiQuotation.customer === 'object' && apiQuotation.customer !== null ? apiQuotation.customer.email : undefined,
+    customerAddress: typeof apiQuotation.customer === 'object' && apiQuotation.customer !== null ? apiQuotation.customer.address : undefined,
     quotationDate: apiQuotation.createdAt?.split('T')[0] || new Date().toISOString().split('T')[0],
     expiryDate: apiQuotation.validityDate?.split('T')[0] || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     validityDays: apiQuotation.validityDate
@@ -271,33 +284,35 @@ export const convertAPIQuotationToFrontend = (apiQuotation: APIQuotation): Quota
     items: (apiQuotation.items || []).map((item): QuotationItem => ({
       id: item.id,
       productId: item.productId || undefined,
-      productName: item.product?.name || item.description,
+      productName: (typeof item.product === 'object' && item.product !== null && (item.product as { name?: string }).name)
+        ? (item.product as { name?: string }).name!
+        : (item.description || 'Item'),
       description: item.description,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-      discount: item.discount,
+      quantity: Number(item.quantity) || 0,
+      unitPrice: Number(item.unitPrice) || 0,
+      discount: Number(item.discount) || 0,
       taxRate: 0,
-      total: item.total,
+      total: Number(item.total) || 0,
     })),
-    subtotal: apiQuotation.subtotal,
-    discountPercent: apiQuotation.discountTotal > 0 && apiQuotation.subtotal > 0
-      ? Math.round((apiQuotation.discountTotal / apiQuotation.subtotal) * 100)
+    subtotal,
+    discountPercent: discountTotal > 0 && subtotal > 0
+      ? Math.round((discountTotal / subtotal) * 100)
       : 0,
-    discountAmount: apiQuotation.discountTotal,
-    taxPercent: apiQuotation.taxTotal > 0 && apiQuotation.subtotal > 0
-      ? Math.round((apiQuotation.taxTotal / apiQuotation.subtotal) * 100)
+    discountAmount: discountTotal,
+    taxPercent: taxTotal > 0 && subtotal > 0
+      ? Math.round((taxTotal / subtotal) * 100)
       : 0,
-    taxAmount: apiQuotation.taxTotal,
+    taxAmount: taxTotal,
     shippingCost: 0,
-    total: apiQuotation.grandTotal,
+    total: grandTotal,
     status: statusMap[apiQuotation.status] || 'draft',
     priority: 'normal',
     notes: apiQuotation.notes,
     terms: apiQuotation.terms,
     viewCount: 0,
     activities: [],
-    createdAt: apiQuotation.createdAt,
-    updatedAt: apiQuotation.updatedAt,
+    createdAt: apiQuotation.createdAt || new Date().toISOString(),
+    updatedAt: apiQuotation.updatedAt || new Date().toISOString(),
   };
 };
 

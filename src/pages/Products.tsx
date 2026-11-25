@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { useDataCache } from '../contexts/DataCacheContext';
@@ -21,23 +21,42 @@ import {
 import { getImageUrl } from '../lib/utils';
 
 // Helper to convert API Product to frontend Product format
-const convertAPIProductToFrontend = (apiProduct: APIProduct): Product => ({
-  id: apiProduct.id,
-  name: apiProduct.name,
-  serialNumber: apiProduct.serialNumber || '',
-  barcode: apiProduct.barcode || '',
-  category: apiProduct.category?.name || 'Uncategorized',
-  brand: apiProduct.brand?.name || 'Unknown',
-  price: apiProduct.price,
-  costPrice: apiProduct.costPrice || 0,
-  stock: apiProduct.stock,
-  lowStockThreshold: apiProduct.lowStockThreshold || 10,
-  warranty: apiProduct.warranty || '',
-  description: apiProduct.description || '',
-  image: apiProduct.image || '',
-  createdAt: apiProduct.createdAt,
-  status: apiProduct.stock > 0 ? 'In Stock' : 'Out of Stock',
-});
+const convertAPIProductToFrontend = (apiProduct: APIProduct): Product => {
+  const price = Number(apiProduct.price) || 0;
+  const costPrice = apiProduct.costPrice !== undefined && apiProduct.costPrice !== null ? Number(apiProduct.costPrice) || 0 : 0;
+  const stock = Number(apiProduct.stock) || 0;
+  const lowStockThreshold = apiProduct.lowStockThreshold !== undefined && apiProduct.lowStockThreshold !== null ? Number(apiProduct.lowStockThreshold) || 10 : 10;
+  const profitMargin = apiProduct.profitMargin !== undefined && apiProduct.profitMargin !== null ? Number(apiProduct.profitMargin) || 0 : undefined;
+
+  // Handle nested or flat category/brand safely
+  const categoryName = typeof apiProduct.category === 'object' && apiProduct.category !== null
+    ? (apiProduct.category as { name?: string }).name || 'Uncategorized'
+    : (typeof apiProduct.category === 'string' && apiProduct.category ? apiProduct.category : 'Uncategorized');
+
+  const brandName = typeof apiProduct.brand === 'object' && apiProduct.brand !== null
+    ? (apiProduct.brand as { name?: string }).name || 'Unknown'
+    : (typeof apiProduct.brand === 'string' && apiProduct.brand ? apiProduct.brand : 'Unknown');
+
+  return {
+    id: apiProduct.id,
+    name: apiProduct.name || 'Unnamed Product',
+    serialNumber: apiProduct.serialNumber || '',
+    barcode: apiProduct.barcode || '',
+    category: categoryName,
+    brand: brandName,
+    price,
+    sellingPrice: price,
+    costPrice,
+    stock,
+    lowStockThreshold,
+    profitMargin,
+    warranty: apiProduct.warranty || '',
+    description: apiProduct.description || '',
+    image: apiProduct.image || '',
+    createdAt: apiProduct.createdAt || new Date().toISOString(),
+    status: stock > 0 ? 'In Stock' : 'Out of Stock',
+  };
+};
 
 export const Products: React.FC = () => {
   const { theme } = useTheme();
@@ -124,39 +143,40 @@ export const Products: React.FC = () => {
   const [_apiCategories, setApiCategories] = useState<APICategory[]>([]);
   const [_apiBrands, setApiBrands] = useState<APIBrand[]>([]);
 
-  // Load products from API (only on mount or shop change - NOT on navigation state changes)
-  useEffect(() => {
-    const loadProducts = async () => {
-      setIsLoading(true);
-      setApiError(null);
-      
-      try {
-        const [productsResult, categoriesResult, brandsResult] = await Promise.all([
-          productService.getAll({ shopId: effectiveShopId }),
-          categoryService.getAll({ shopId: effectiveShopId }).catch(() => ({ categories: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 } })),
-          brandService.getAll({ shopId: effectiveShopId }).catch(() => ({ brands: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 } })),
-        ]);
-        
-        // Convert API products to frontend format
-        const frontendProducts = productsResult.products.map(convertAPIProductToFrontend);
-        setProducts(frontendProducts);
-        setCachedProducts(frontendProducts); // Sync with cache for other pages
-        setApiCategories(categoriesResult.categories);
-        setApiBrands(brandsResult.brands);
-      } catch (error) {
-        console.error('Failed to load products:', error);
-        setApiError(error instanceof Error ? error.message : 'Failed to load products');
-        // Fallback to mock data
-        setProducts(mockProducts);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  // Reusable product fetch function
+  const fetchProducts = useCallback(async () => {
+    setIsLoading(true);
+    setApiError(null);
     
-    loadProducts();
+    try {
+      const [productsResult, categoriesResult, brandsResult] = await Promise.all([
+        productService.getAll({ shopId: effectiveShopId }),
+        categoryService.getAll({ shopId: effectiveShopId }).catch(() => ({ categories: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 } })),
+        brandService.getAll({ shopId: effectiveShopId }).catch(() => ({ brands: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 } })),
+      ]);
+      
+      // Convert API products to frontend format
+      const frontendProducts = productsResult.products.map(convertAPIProductToFrontend);
+      setProducts(frontendProducts);
+      setCachedProducts(frontendProducts); // Sync with cache for other pages
+      setApiCategories(categoriesResult.categories);
+      setApiBrands(brandsResult.brands);
+    } catch (error) {
+      console.error('Failed to load products:', error);
+      setApiError(error instanceof Error ? error.message : 'Failed to load products');
+      // Fallback to mock data
+      setProducts(mockProducts);
+    } finally {
+      setIsLoading(false);
+    }
   }, [effectiveShopId, setCachedProducts]);
 
-  // Handle navigation state from ProductForm (create/edit) - update locally without full reload
+  // Load products from API on mount
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  // Handle navigation state from ProductForm (create/edit) - reset filters and trigger refetch
   useEffect(() => {
     const state = location.state as { 
       highlightProductId?: string; 
@@ -167,6 +187,19 @@ export const Products: React.FC = () => {
     
     if (!state?.highlightProductId) return;
     
+    // Automatically reset all search and filter locks so newly created product is immediately visible
+    if (!state.isEdit) {
+      setSearchQuery('');
+      setSelectedCategory('all');
+      setSelectedBrand('all');
+      setMinPrice('');
+      setMaxPrice('');
+      setStartDate('');
+      setEndDate('');
+      setShowLowStockOnly(false);
+      setCurrentPage(1);
+    }
+
     // If we have the full saved product data, update locally instead of reloading
     if (state.savedProduct) {
       const frontendProduct = convertAPIProductToFrontend(state.savedProduct);
@@ -185,13 +218,16 @@ export const Products: React.FC = () => {
         setCachedProducts(updater);
       }
     }
+
+    // Immediately trigger backend refetch to guarantee full state reconciliation
+    fetchProducts();
     
     // Highlight the saved product
     setHighlightedProductId(state.highlightProductId);
     setTimeout(() => setHighlightedProductId(null), 5000);
     // Clear the location state so it doesn't re-trigger
     window.history.replaceState({}, document.title);
-  }, [location.state, setCachedProducts]);
+  }, [location.state, setCachedProducts, fetchProducts]);
 
   // Sync local products state with cached products when cache changes
   // This ensures stock updates from invoice create/edit reflect here in real-time
@@ -206,7 +242,7 @@ export const Products: React.FC = () => {
         return prevProducts.map(localProduct => {
           const cachedProduct = cachedProducts.find(cp => cp.id === localProduct.id);
           if (cachedProduct && cachedProduct.stock !== localProduct.stock) {
-            console.log(`🔄 Synced ${localProduct.name} stock from cache: ${localProduct.stock} → ${cachedProduct.stock}`);
+            // console.log(`🔄 Synced ${localProduct.name} stock from cache: ${localProduct.stock} → ${cachedProduct.stock}`);
             return { ...localProduct, stock: cachedProduct.stock };
           }
           return localProduct;
@@ -246,12 +282,13 @@ export const Products: React.FC = () => {
     // Price filter
     const minPriceNum = minPrice ? parseFloat(minPrice) : 0;
     const maxPriceNum = maxPrice ? parseFloat(maxPrice) : Infinity;
-    const matchesPrice = product.price >= minPriceNum && product.price <= maxPriceNum;
+    const currentPrice = Number(product.price) || 0;
+    const matchesPrice = currentPrice >= minPriceNum && currentPrice <= maxPriceNum;
     
     // Date filter
     let matchesDate = true;
     if (startDate || endDate) {
-      const productDate = new Date(product.createdAt);
+      const productDate = new Date(product.createdAt || 0);
       if (startDate) {
         const start = new Date(startDate);
         start.setHours(0, 0, 0, 0);
@@ -265,13 +302,14 @@ export const Products: React.FC = () => {
     }
     
     // Low stock filter
-    const threshold = product.lowStockThreshold || 10;
-    const matchesLowStock = !showLowStockOnly || product.stock <= threshold;
+    const threshold = Number(product.lowStockThreshold) || 10;
+    const currentStock = Number(product.stock) || 0;
+    const matchesLowStock = !showLowStockOnly || currentStock <= threshold;
     
     return matchesSearch && matchesCategory && matchesBrand && matchesPrice && matchesDate && matchesLowStock;
   }).sort((a, b) => {
-    const dateA = new Date(a.createdAt).getTime();
-    const dateB = new Date(b.createdAt).getTime();
+    const dateA = new Date(a.createdAt || 0).getTime() || 0;
+    const dateB = new Date(b.createdAt || 0).getTime() || 0;
     return sortBy === 'date-desc' ? dateB - dateA : dateA - dateB;
   });
 
@@ -615,23 +653,32 @@ export const Products: React.FC = () => {
   };
 
   // Stock & Pricing Modal Handler - Fetches stock movements and price history from API
-  const handleOpenPricingModal = async (product: Product) => {
+  const handleOpenPricingModal = async (product: Product, defaultTab: 'overview' | 'stock-movements' | 'price-history' = 'overview') => {
     setSelectedProductForPricing(product);
-    setPricingActiveTab('overview');
-    setStockMovements([]);
-    setPriceHistory([]);
+    setPricingActiveTab(defaultTab);
     setIsPricingModalOpen(true);
     setIsLoadingPricingData(true);
     
     try {
-      const [movementsResult, historyResult] = await Promise.all([
-        productService.getStockMovements(product.id),
-        productService.getPriceHistory(product.id)
+      // ✅ Fetch movements and history concurrently
+      const [movementsRes, historyRes] = await Promise.all([
+        productService.getStockMovements(product.id).catch(() => []),
+        productService.getPriceHistory(product.id).catch(() => [])
       ]);
-      setStockMovements(movementsResult);
-      setPriceHistory(historyResult);
+
+      const safeMovements = Array.isArray(movementsRes)
+        ? movementsRes
+        : (movementsRes as any)?.data?.movements || (movementsRes as any)?.movements || (movementsRes as any)?.data || [];
+        
+      const safeHistory = Array.isArray(historyRes)
+        ? historyRes
+        : (historyRes as any)?.data || [];
+
+      setStockMovements(Array.isArray(safeMovements) ? safeMovements : []);
+      setPriceHistory(Array.isArray(safeHistory) ? safeHistory : []);
     } catch (error) {
-      console.error('Failed to load pricing data:', error);
+      setStockMovements([]);
+      setPriceHistory([]);
     } finally {
       setIsLoadingPricingData(false);
     }
@@ -808,8 +855,8 @@ export const Products: React.FC = () => {
     // Otherwise calculate from filtered data
     if (filteredSalesHistory.length === 0) return { totalSold: 0, totalRevenue: 0, avgPrice: 0, totalTransactions: 0 };
     
-    const totalSold = filteredSalesHistory.reduce((sum, sale) => sum + sale.quantity, 0);
-    const totalRevenue = filteredSalesHistory.reduce((sum, sale) => sum + sale.total, 0);
+    const totalSold = filteredSalesHistory.reduce((sum, sale) => sum + (Number(sale.quantity) || 0), 0);
+    const totalRevenue = filteredSalesHistory.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
     const avgPrice = totalSold > 0 ? totalRevenue / totalSold : 0;
     
     return { totalSold, totalRevenue, avgPrice, totalTransactions: filteredSalesHistory.length };
@@ -963,11 +1010,22 @@ export const Products: React.FC = () => {
 
       {/* Enhanced Analytics Cards - Creative Compact Design */}
       {(() => {
-        const costValue = products.reduce((sum, p) => sum + ((p.costPrice || p.price * 0.85) * p.stock), 0);
-        const retailValue = products.reduce((sum, p) => sum + ((p.sellingPrice || p.price) * p.stock), 0);
-        const profitValue = products.reduce((sum, p) => sum + (((p.sellingPrice || p.price) - (p.costPrice || p.price * 0.85)) * p.stock), 0);
-        const totalUnits = products.reduce((sum, p) => sum + p.stock, 0);
-        const avgMargin = products.length > 0 ? (products.reduce((sum, p) => sum + (p.profitMargin || 16.5), 0) / products.length).toFixed(1) : '0';
+        const costValue = products.reduce((sum, p) => {
+          const selling = Number(p.sellingPrice) || Number(p.price) || 0;
+          const cost = p.costPrice !== undefined && p.costPrice !== null ? Number(p.costPrice) : (selling * 0.85);
+          return sum + (cost * (Number(p.stock) || 0));
+        }, 0);
+        const retailValue = products.reduce((sum, p) => {
+          const selling = Number(p.sellingPrice) || Number(p.price) || 0;
+          return sum + (selling * (Number(p.stock) || 0));
+        }, 0);
+        const profitValue = products.reduce((sum, p) => {
+          const selling = Number(p.sellingPrice) || Number(p.price) || 0;
+          const cost = p.costPrice !== undefined && p.costPrice !== null ? Number(p.costPrice) : (selling * 0.85);
+          return sum + ((selling - cost) * (Number(p.stock) || 0));
+        }, 0);
+        const totalUnits = products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
+        const avgMargin = products.length > 0 ? (products.reduce((sum, p) => sum + (Number(p.profitMargin) || 16.5), 0) / products.length).toFixed(1) : '0';
         const totalCategories = new Set(products.map(p => p.category)).size;
         const costCompact = formatCompactCurrency(costValue);
         const retailCompact = formatCompactCurrency(retailValue);
@@ -1508,14 +1566,20 @@ export const Products: React.FC = () => {
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        {/* ✅ AUDIT: Direct Trigger to Stock Movements Tab */}
                         <button 
-                          onClick={() => handleOpenPricingModal(product)}
+                          onClick={() => {
+                            setSelectedProductForPricing(product);
+                            setPricingActiveTab('stock-movements');
+                            setIsPricingModalOpen(true);
+                            handleOpenPricingModal(product);
+                          }}
                           className={`p-1.5 rounded-lg transition-colors ${
-                            theme === 'dark' ? 'hover:bg-purple-500/10 text-purple-400' : 'hover:bg-purple-50 text-purple-600'
+                            theme === 'dark' ? 'hover:bg-cyan-500/10 text-cyan-400' : 'hover:bg-cyan-50 text-cyan-600'
                           }`}
-                          title="Stock & Pricing Details"
+                          title="View Stock Movements & Audit History"
                         >
-                          <Eye className="w-4 h-4" />
+                          <Package className="w-4 h-4" />
                         </button>
                         <button 
                           onClick={() => handleViewSalesHistory(product)}
@@ -2160,56 +2224,36 @@ export const Products: React.FC = () => {
                 </div>
             </div>
 
-            {/* Stats Cards */}
+            {/* Compact Analytics Header Bar - Saves 60% vertical space */}
             {(filteredSalesHistory.length > 0 || salesStats) && (
-              <div className={`px-4 sm:px-6 py-3 sm:py-4 border-b grid grid-cols-3 gap-2 sm:gap-4 flex-shrink-0 ${
-                theme === 'dark' ? 'border-slate-700 bg-slate-800/30' : 'border-slate-200 bg-slate-50/50'
+              <div className={`px-4 sm:px-6 py-2.5 border-b flex items-center justify-between gap-2 flex-shrink-0 ${
+                theme === 'dark' ? 'border-slate-700 bg-slate-800/40' : 'border-slate-200 bg-slate-100/60'
               }`}>
-                <div className={`p-2.5 sm:p-4 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white border border-slate-200'}`}>
-                  <div className="flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-3">
-                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                      theme === 'dark' ? 'bg-blue-500/10' : 'bg-blue-50'
-                    }`}>
-                      <TrendingUp className={`w-4 h-4 sm:w-5 sm:h-5 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
-                    </div>
-                    <div className="text-center sm:text-left">
-                      <p className={`text-[10px] sm:text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Total Sold</p>
-                      <p className={`text-sm sm:text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                        <span className="sm:hidden">{getSalesStats().totalSold}</span>
-                        <span className="hidden sm:inline">{getSalesStats().totalSold} units</span>
-                      </p>
-                    </div>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Sold:</span>
+                  <span className={`text-xs sm:text-sm font-bold px-2 py-0.5 rounded-lg ${
+                    theme === 'dark' ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700'
+                  }`}>
+                    {getSalesStats().totalSold} units
+                  </span>
                 </div>
-                <div className={`p-2.5 sm:p-4 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white border border-slate-200'}`}>
-                  <div className="flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-3">
-                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                      theme === 'dark' ? 'bg-emerald-500/10' : 'bg-emerald-50'
-                    }`}>
-                      <DollarSign className={`w-4 h-4 sm:w-5 sm:h-5 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`} />
-                    </div>
-                    <div className="text-center sm:text-left min-w-0">
-                      <p className={`text-[10px] sm:text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Total Revenue</p>
-                      <p className={`text-sm sm:text-lg font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                        {formatCurrency(getSalesStats().totalRevenue)}
-                      </p>
-                    </div>
-                  </div>
+
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Revenue:</span>
+                  <span className={`text-xs sm:text-sm font-bold px-2 py-0.5 rounded-lg ${
+                    theme === 'dark' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
+                  }`}>
+                    {formatCurrency(getSalesStats().totalRevenue)}
+                  </span>
                 </div>
-                <div className={`p-2.5 sm:p-4 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white border border-slate-200'}`}>
-                  <div className="flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-3">
-                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                      theme === 'dark' ? 'bg-amber-500/10' : 'bg-amber-50'
-                    }`}>
-                      <BadgeDollarSign className={`w-4 h-4 sm:w-5 sm:h-5 ${theme === 'dark' ? 'text-amber-400' : 'text-amber-600'}`} />
-                    </div>
-                    <div className="text-center sm:text-left min-w-0">
-                      <p className={`text-[10px] sm:text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Avg. Price</p>
-                      <p className={`text-sm sm:text-lg font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                        {formatCurrency(getSalesStats().avgPrice)}
-                      </p>
-                    </div>
-                  </div>
+
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Avg:</span>
+                  <span className={`text-xs sm:text-sm font-bold px-2 py-0.5 rounded-lg ${
+                    theme === 'dark' ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-700'
+                  }`}>
+                    {formatCurrency(getSalesStats().avgPrice)}
+                  </span>
                 </div>
               </div>
             )}
@@ -2410,7 +2454,14 @@ export const Products: React.FC = () => {
                 ].map((tab) => (
                   <button
                     key={tab.id}
-                    onClick={() => setPricingActiveTab(tab.id as 'overview' | 'stock-movements' | 'price-history')}
+                    onClick={() => {
+                      const nextTab = tab.id as 'overview' | 'stock-movements' | 'price-history';
+                      setPricingActiveTab(nextTab);
+                      // ✅ If switching to movements and list is currently empty, re-fetch immediately
+                      if (nextTab === 'stock-movements' && stockMovements.length === 0 && selectedProductForPricing) {
+                        handleOpenPricingModal(selectedProductForPricing, 'stock-movements');
+                      }
+                    }}
                     className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                       pricingActiveTab === tab.id
                         ? theme === 'dark'
@@ -2695,7 +2746,19 @@ export const Products: React.FC = () => {
                                   {movement.previousStock} → {movement.newStock}
                                 </td>
                                 <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                                  {movement.notes || movement.referenceNumber || '-'}
+                                  {/* ✅ Navigate directly to invoice if movement is an invoice reference */}
+                                  {movement.referenceType === 'invoice' && (movement.referenceNumber || movement.referenceId) ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => navigate(`/system/invoices/${movement.referenceNumber || movement.referenceId}`)}
+                                      className="text-emerald-500 hover:underline font-medium inline-flex items-center gap-1"
+                                    >
+                                      <Receipt className="w-3.5 h-3.5" />
+                                      {movement.notes || `Invoice #${movement.referenceNumber}`}
+                                    </button>
+                                  ) : (
+                                    movement.notes || movement.referenceNumber || '-'
+                                  )}
                                 </td>
                               </tr>
                             ))}

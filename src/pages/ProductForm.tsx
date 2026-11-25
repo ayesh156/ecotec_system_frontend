@@ -87,7 +87,12 @@ interface ProductFormData {
   lowStockThreshold: number;
 }
 
-export const ProductForm: React.FC = () => {
+export interface ProductFormProps {
+  onSuccess?: (savedProduct?: APIProduct) => void;
+  refreshData?: () => void;
+}
+
+export const ProductForm: React.FC<ProductFormProps> = ({ onSuccess, refreshData }) => {
   const { theme, aiAutoFillEnabled } = useTheme();
   const { loadProducts, currentShopId } = useDataCache();
   const navigate = useNavigate();
@@ -391,9 +396,9 @@ export const ProductForm: React.FC = () => {
                 const brandNameFromDb = bestDbMatch.brandName || analysisResult.brand;
                 const categoryNameFromDb = bestDbMatch.categoryName || analysisResult.category;
 
-                console.log('📦 Found in Database:', bestDbMatch.name);
-                console.log('   Brand:', brandNameFromDb, '→', matchedBrand?.name || 'Will be created');
-                console.log('   Category:', categoryNameFromDb, '→', matchedCategory?.name || 'Will be created');
+                // console.log('📦 Found in Database:', bestDbMatch.name);
+                // console.log('   Brand:', brandNameFromDb, '→', matchedBrand?.name || 'Will be created');
+                // console.log('   Category:', categoryNameFromDb, '→', matchedCategory?.name || 'Will be created');
 
                 // Store pending brand/category if not found in current shop
                 if (!matchedBrand && brandNameFromDb) {
@@ -437,13 +442,13 @@ export const ProductForm: React.FC = () => {
                   setTimeout(() => setAiAutoFillSuccess(false), 3000);
                 }
                 
-                console.log('✅ Product found in database and form auto-filled!');
+                // console.log('✅ Product found in database and form auto-filled!');
               } else {
                 // Not in database - use AI analysis result
                 const matchedBrand = findBestBrandMatch(analysisResult.brand);
                 const matchedCategory = findBestCategoryMatch(analysisResult.category);
 
-                console.log('🔍 New Product (AI) - Brand:', matchedBrand?.name || analysisResult.brand || 'None', '| Category:', matchedCategory?.name || analysisResult.category || 'None');
+                // console.log('🔍 New Product (AI) - Brand:', matchedBrand?.name || analysisResult.brand || 'None', '| Category:', matchedCategory?.name || analysisResult.category || 'None');
 
                 // Store pending brand/category if AI suggests but not found in current shop
                 if (!matchedBrand && analysisResult.brand) {
@@ -483,11 +488,11 @@ export const ProductForm: React.FC = () => {
                   setAiAutoFillSuccess(true);
                   setTimeout(() => setAiAutoFillSuccess(false), 3000);
                 }
-                console.log('✅ New product - AI details extracted and form auto-filled!');
+                // console.log('✅ New product - AI details extracted and form auto-filled!');
               }
             } catch (dbError) {
               // Database search failed - fall back to pure AI result
-              console.log('DB search failed, using AI result:', dbError);
+              // console.log('DB search failed, using AI result:', dbError);
               
               const matchedBrand = findBestBrandMatch(analysisResult.brand);
               const matchedCategory = findBestCategoryMatch(analysisResult.category);
@@ -533,7 +538,7 @@ export const ProductForm: React.FC = () => {
             }
           }
         } catch (analysisError) {
-          console.log('Image analysis failed:', analysisError);
+          // console.log('Image analysis failed:', analysisError);
         } finally {
           setIsAnalyzingImage(false);
         }
@@ -756,7 +761,7 @@ export const ProductForm: React.FC = () => {
     const sellingPrice = suggestion.estimatedPrice || 0;
     const costPrice = Math.round(sellingPrice * 0.80);
 
-    console.log('🎯 AI Suggestion - Brand match:', matchedBrand?.name || 'None', '(from:', suggestion.brand, ') | Category match:', matchedCategory?.name || 'None', '(from:', suggestion.category, ')');
+    // console.log('🎯 AI Suggestion - Brand match:', matchedBrand?.name || 'None', '(from:', suggestion.brand, ') | Category match:', matchedCategory?.name || 'None', '(from:', suggestion.category, ')');
 
     setFormData(prev => ({
       ...prev,
@@ -849,9 +854,9 @@ export const ProductForm: React.FC = () => {
     // Calculate cost price if not provided
     const costPrice = suggestion.costPrice || Math.round((suggestion.price || 0) * 0.80);
 
-    console.log('📦 DB Suggestion - Using product:', suggestion.name);
-    console.log('   Brand:', suggestion.brandName, '→', matchedBrand?.name || 'Will be created');
-    console.log('   Category:', suggestion.categoryName, '→', matchedCategory?.name || 'Will be created');
+    // console.log('📦 DB Suggestion - Using product:', suggestion.name);
+    // console.log('   Brand:', suggestion.brandName, '→', matchedBrand?.name || 'Will be created');
+    // console.log('   Category:', suggestion.categoryName, '→', matchedCategory?.name || 'Will be created');
 
     // Store pending brand/category names if not found in current shop
     // Also store full data for creating with all details
@@ -1001,17 +1006,17 @@ export const ProductForm: React.FC = () => {
         const categoryNameToCreate = pendingCategoryName || formData.category;
         if (categoryNameToCreate) {
           try {
-            console.log('🆕 Creating category:', categoryNameToCreate);
+            // console.log('🆕 Creating category:', categoryNameToCreate);
             // Use full category data from suggestion if available
             const categoryCreateData = pendingCategoryData || { name: categoryNameToCreate };
-            console.log('   With data:', categoryCreateData);
+            // console.log('   With data:', categoryCreateData);
             const newCategory = await categoryService.create(categoryCreateData, currentShopId || undefined);
             categoryId = newCategory.id;
             setApiCategories(prev => [...prev, newCategory]);
             setPendingCategoryName(null);
             setPendingCategoryData(null);
           } catch (err) {
-            console.log('Category may already exist, continuing...');
+            // console.log('Category may already exist, continuing...');
           }
         }
       }
@@ -1022,17 +1027,17 @@ export const ProductForm: React.FC = () => {
         const brandNameToCreate = pendingBrandName || formData.brand;
         if (brandNameToCreate) {
           try {
-            console.log('🆕 Creating brand:', brandNameToCreate);
+            // console.log('🆕 Creating brand:', brandNameToCreate);
             // Use full brand data from suggestion if available
             const brandCreateData = pendingBrandData || { name: brandNameToCreate };
-            console.log('   With data:', brandCreateData);
+            // console.log('   With data:', brandCreateData);
             const newBrand = await brandService.create(brandCreateData, currentShopId || undefined);
             brandId = newBrand.id;
             setApiBrands(prev => [...prev, newBrand]);
             setPendingBrandName(null);
             setPendingBrandData(null);
           } catch (err) {
-            console.log('Brand may already exist, continuing...');
+            // console.log('Brand may already exist, continuing...');
           }
         }
       }
@@ -1086,6 +1091,14 @@ export const ProductForm: React.FC = () => {
 
       // Force refresh the product cache for other pages (CreateInvoice, etc.)
       loadProducts(true);
+
+      // Trigger onSuccess callback and refreshData prop upon successful save
+      if (onSuccess) {
+        onSuccess(savedProduct);
+      }
+      if (refreshData) {
+        refreshData();
+      }
 
       // Navigate back to products list with the saved product data for local update (no full reload)
       navigate('/system/products', {

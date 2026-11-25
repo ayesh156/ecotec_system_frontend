@@ -78,21 +78,21 @@ export const convertAPISupplierToFrontend = (apiSupplier: APISupplier): Frontend
   return {
     id: apiSupplier.id,
     apiId: apiSupplier.id,
-    name: apiSupplier.contactPerson || apiSupplier.name,
-    company: apiSupplier.name,
+    name: apiSupplier.contactPerson || apiSupplier.name || 'Unnamed Supplier',
+    company: apiSupplier.name || 'Unnamed Supplier',
     contactPerson: apiSupplier.contactPerson,
     email: apiSupplier.email || '',
-    phone: apiSupplier.phone,
+    phone: apiSupplier.phone || '',
     address: apiSupplier.address,
-    totalPurchases: apiSupplier.totalPurchases || 0, // From backend calculation
-    totalOrders: apiSupplier.totalOrders || apiSupplier._count?.grns || 0,
+    totalPurchases: Number(apiSupplier.totalPurchases) || 0, // From backend calculation
+    totalOrders: Number(apiSupplier.totalOrders || apiSupplier._count?.grns) || 0,
     lastOrder: apiSupplier.lastOrder,
     creditBalance: 0, // Not tracked in API yet
     creditLimit: 0,
     creditStatus: 'clear',
     rating: 5,
     categories: [],
-    isActive: apiSupplier.isActive,
+    isActive: apiSupplier.isActive ?? true,
   };
 };
 

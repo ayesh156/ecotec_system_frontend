@@ -92,16 +92,18 @@ export default function Navbar() {
               <Box
                 component="img"
                 src="/logo.png"
-                alt="Ecotec Logo"
+                alt="Ecotec Computer Solutions Logo"
                 sx={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: '50%',
-                  objectFit: 'cover',
-                  boxShadow: '0 0 20px rgba(0, 200, 83, 0.3)',
+                  width: 44,
+                  height: 44,
+                  borderRadius: 2,
+                  objectFit: 'contain',
+                  p: 0.3,
+                  backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                  boxShadow: '0 0 20px rgba(16, 185, 129, 0.25)',
                   transition: 'all 0.3s ease',
                   '&:hover': {
-                    boxShadow: '0 0 30px rgba(0, 200, 83, 0.5)',
+                    boxShadow: '0 0 30px rgba(16, 185, 129, 0.45)',
                     transform: 'scale(1.05)',
                   },
                 }}
@@ -113,7 +115,7 @@ export default function Navbar() {
                     fontFamily: "'Outfit', sans-serif",
                     fontWeight: 800,
                     fontSize: { xs: '1rem', md: '1.2rem' },
-                    background: 'linear-gradient(135deg, #00C853, #69F0AE)',
+                    background: 'linear-gradient(135deg, #10b981, #34d399)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                     lineHeight: 1.2,
@@ -146,7 +148,7 @@ export default function Navbar() {
                     sx={{
                       color:
                         location.pathname === link.path
-                          ? '#00C853'
+                          ? '#10b981'
                           : '#c7c7cc',
                       fontWeight: location.pathname === link.path ? 700 : 500,
                       fontSize: '0.9rem',
@@ -164,11 +166,11 @@ export default function Navbar() {
                         width: location.pathname === link.path ? '60%' : '0%',
                         height: 2,
                         borderRadius: 1,
-                        background: 'linear-gradient(90deg, #00C853, #69F0AE)',
+                        background: 'linear-gradient(90deg, #10b981, #34d399)',
                         transition: 'width 0.3s ease',
                       },
                       '&:hover': {
-                        color: '#00C853',
+                        color: '#10b981',
                         backgroundColor: 'rgba(0, 200, 83, 0.05)',
                         '&::after': {
                           width: '60%',
@@ -191,7 +193,7 @@ export default function Navbar() {
                 sx={{
                   color: '#c7c7cc',
                   position: 'relative',
-                  '&:hover': { color: '#00C853', backgroundColor: 'rgba(0, 200, 83, 0.08)' },
+                  '&:hover': { color: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.12)' },
                 }}
               >
                 <Badge
@@ -199,7 +201,7 @@ export default function Navbar() {
                   color="primary"
                   sx={{
                     '& .MuiBadge-badge': {
-                      background: 'linear-gradient(135deg, #00C853, #00E676)',
+                      background: 'linear-gradient(135deg, #10b981, #34d399)',
                       fontWeight: 700,
                       fontSize: '0.7rem',
                     },
@@ -215,7 +217,7 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(true)}
                   sx={{
                     color: '#c7c7cc',
-                    '&:hover': { color: '#00C853' },
+                    '&:hover': { color: '#10b981' },
                   }}
                 >
                   <MenuIcon />
@@ -264,7 +266,7 @@ export default function Navbar() {
               sx={{
                 fontFamily: "'Outfit', sans-serif",
                 fontWeight: 800,
-                background: 'linear-gradient(135deg, #00C853, #69F0AE)',
+                background: 'linear-gradient(135deg, #10b981, #34d399)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -292,14 +294,14 @@ export default function Navbar() {
                   borderRadius: 2,
                   mb: 0.5,
                   color:
-                    location.pathname === link.path ? '#00C853' : '#c7c7cc',
+                    location.pathname === link.path ? '#10b981' : '#c7c7cc',
                   backgroundColor:
                     location.pathname === link.path
-                      ? 'rgba(0, 200, 83, 0.08)'
+                      ? 'rgba(16, 185, 129, 0.12)'
                       : 'transparent',
                   '&:hover': {
                     backgroundColor: 'rgba(0, 200, 83, 0.05)',
-                    color: '#00C853',
+                    color: '#10b981',
                   },
                   textDecoration: 'none',
                 }}

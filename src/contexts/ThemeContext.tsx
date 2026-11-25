@@ -55,7 +55,7 @@ export const ACCENT_COLOR_MAP: Record<AccentColor, {
 }> = {
   emerald: {
     gradient: 'from-emerald-500 to-teal-500',
-    gradientButton: 'from-emerald-500 to-blue-500',
+    gradientButton: 'from-emerald-500 to-teal-500',
     text: 'text-emerald-600',
     textDark: 'text-emerald-400',
     bg: 'bg-emerald-500',
@@ -165,7 +165,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const [accentColor, setAccentColorState] = useState<AccentColor>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('accentColor') as AccentColor;
+      const saved = localStorage.getItem('ecotec_accent_color') as AccentColor;
       if (saved && saved in ACCENT_COLOR_MAP) return saved;
       return 'emerald';
     }
@@ -186,7 +186,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem('accentColor', accentColor);
+    localStorage.setItem('ecotec_accent_color', accentColor);
 
     // Apply the accent's RGB values as CSS custom properties on :root so that
     // Tailwind's `emerald-*` and `teal-*` classes resolve to the chosen accent.

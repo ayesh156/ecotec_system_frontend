@@ -5,6 +5,9 @@ import path from 'path'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  esbuild: {
+    drop: ['console', 'debugger'],
+  },
   server: {
     // Fix WebSocket HMR connection issues
     // https://vite.dev/config/server-options.html#server-hmr
@@ -100,12 +103,7 @@ export default defineConfig({
           if (id.includes('node_modules/xlsx')) {
             return 'vendor-xlsx';
           }
-          
-          // Supabase
-          if (id.includes('node_modules/@supabase/')) {
-            return 'vendor-supabase';
-          }
-          
+                    
           // Remaining node_modules
           if (id.includes('node_modules/')) {
             return 'vendor-other';

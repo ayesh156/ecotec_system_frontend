@@ -58,7 +58,7 @@ export const ReminderHistoryModal: React.FC<ReminderHistoryModalProps> = ({
     setIsLoading(true);
     setError(null);
     try {
-      console.log('🔍 Loading reminders for:', invoiceId ? `invoice ${invoiceId}` : `customer ${customerId}`);
+      // console.log('🔍 Loading reminders for:', invoiceId ? `invoice ${invoiceId}` : `customer ${customerId}`);
       
       let data: InvoiceReminder[];
       if (invoiceId) {

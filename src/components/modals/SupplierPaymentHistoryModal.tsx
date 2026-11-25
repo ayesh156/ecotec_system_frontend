@@ -106,7 +106,7 @@ export const SupplierPaymentHistoryModal: React.FC<SupplierPaymentHistoryModalPr
         shopId, 
         supplierId
       });
-      console.log('GRN API result for supplier:', supplierId, result);
+      // console.log('GRN API result for supplier:', supplierId, result);
       if (result.success && result.data) {
         // Sort by date descending
         const sorted = result.data.sort((a, b) => 

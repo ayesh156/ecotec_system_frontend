@@ -138,7 +138,7 @@ export const Invoices: React.FC = () => {
       setInvoices(loadedInvoices);
       setCustomers(loadedCustomers);
       setIsUsingAPI(true);
-      console.log('✅ Loaded invoices:', loadedInvoices.length, 'customers:', loadedCustomers.length, forceRefresh ? '(refreshed)' : '(from cache)');
+      // console.log('✅ Loaded invoices:', loadedInvoices.length, 'customers:', loadedCustomers.length, forceRefresh ? '(refreshed)' : '(from cache)');
     } catch (error) {
       console.warn('⚠️ API not available:', error);
       setApiError(error instanceof Error ? error.message : 'Failed to load invoices');
@@ -175,7 +175,7 @@ export const Invoices: React.FC = () => {
   const previousShopIdRef = useRef<string | undefined>(effectiveShopId);
   useEffect(() => {
     if (previousShopIdRef.current !== effectiveShopId && initialLoadRef.current) {
-      console.log('🔄 Invoices: Shop changed from', previousShopIdRef.current, 'to', effectiveShopId, '- reloading');
+      // console.log('🔄 Invoices: Shop changed from', previousShopIdRef.current, 'to', effectiveShopId, '- reloading');
       previousShopIdRef.current = effectiveShopId;
       fetchInvoices(true);
     }
@@ -261,9 +261,10 @@ export const Invoices: React.FC = () => {
   // Filter invoices
   const filteredInvoices = useMemo(() => {
     const filtered = invoices.filter((invoice) => {
-      const matchesSearch =
-        invoice.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        invoice.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+      const invoiceIdStr = (invoice.id || '').toLowerCase();
+      const customerNameStr = (invoice.customerName || '').toLowerCase();
+      const queryStr = searchQuery.toLowerCase();
+      const matchesSearch = invoiceIdStr.includes(queryStr) || customerNameStr.includes(queryStr);
       
       const matchesStatus = statusFilter === 'all' || invoice.status === statusFilter;
       const matchesCustomer = customerFilter === 'all' || invoice.customerId === customerFilter;
@@ -271,7 +272,7 @@ export const Invoices: React.FC = () => {
       // Date range filter
       let matchesDate = true;
       if (startDate || endDate) {
-        const invoiceDate = new Date(invoice.date);
+        const invoiceDate = new Date(invoice.date || 0);
         if (startDate) {
           const start = new Date(startDate);
           start.setHours(0, 0, 0, 0);
@@ -287,7 +288,8 @@ export const Invoices: React.FC = () => {
       // Price filter
       const minPriceNum = minPrice ? parseFloat(minPrice) : 0;
       const maxPriceNum = maxPrice ? parseFloat(maxPrice) : Infinity;
-      const matchesPrice = invoice.total >= minPriceNum && invoice.total <= maxPriceNum;
+      const invoiceTotal = Number(invoice.total) || 0;
+      const matchesPrice = invoiceTotal >= minPriceNum && invoiceTotal <= maxPriceNum;
       
       // Warranty expiration filter
       let matchesWarranty = true;
@@ -301,8 +303,8 @@ export const Invoices: React.FC = () => {
 
     // Apply sorting by date
     return filtered.sort((a, b) => {
-      const dateA = new Date(a.date).getTime();
-      const dateB = new Date(b.date).getTime();
+      const dateA = new Date(a.date || 0).getTime() || 0;
+      const dateB = new Date(b.date || 0).getTime() || 0;
       return sortOrder === 'asc' ? dateA - dateB : dateB - dateA;
     });
   }, [invoices, searchQuery, statusFilter, customerFilter, startDate, endDate, minPrice, maxPrice, showWarrantyIssuesOnly, sortOrder]);
@@ -359,9 +361,9 @@ export const Invoices: React.FC = () => {
   // Stats
   const stats = useMemo(() => {
     const totalInvoices = invoices.length;
-    const totalRevenue = invoices.filter(i => i.status === 'fullpaid').reduce((sum, i) => sum + i.total, 0);
-    const halfpayAmount = invoices.filter(i => i.status === 'halfpay').reduce((sum, i) => sum + (i.paidAmount || 0), 0);
-    const unpaidAmount = invoices.filter(i => i.status === 'unpaid').reduce((sum, i) => sum + i.total, 0);
+    const totalRevenue = invoices.filter(i => i.status === 'fullpaid').reduce((sum, i) => sum + (Number(i.total) || 0), 0);
+    const halfpayAmount = invoices.filter(i => i.status === 'halfpay').reduce((sum, i) => sum + (Number(i.paidAmount) || 0), 0);
+    const unpaidAmount = invoices.filter(i => i.status === 'unpaid').reduce((sum, i) => sum + (Number(i.total) || 0), 0);
     const fullpaidCount = invoices.filter(i => i.status === 'fullpaid').length;
     const halfpayCount = invoices.filter(i => i.status === 'halfpay').length;
     const unpaidCount = invoices.filter(i => i.status === 'unpaid').length;
@@ -460,7 +462,7 @@ export const Invoices: React.FC = () => {
             shopId: effectiveShopId, // For SUPER_ADMIN viewing shops
           });
           reminderCount = result.reminderCount;
-          console.log('✅ Reminder saved to database, count:', reminderCount);
+          // console.log('✅ Reminder saved to database, count:', reminderCount);
         } catch (error) {
           console.warn('⚠️ Could not save reminder to database:', error);
           // Continue anyway - local tracking will still work
@@ -705,8 +707,8 @@ export const Invoices: React.FC = () => {
 
   const handleSaveEdit = async (updatedInvoice: Invoice, stockChanges: StockChange[]): Promise<void> => {
     setIsSaving(true);
-    console.log('🔄 Saving invoice:', updatedInvoice.id, 'apiId:', updatedInvoice.apiId, 'isUsingAPI:', isUsingAPI);
-    console.log('📦 Stock changes to apply:', stockChanges);
+    // console.log('🔄 Saving invoice:', updatedInvoice.id, 'apiId:', updatedInvoice.apiId, 'isUsingAPI:', isUsingAPI);
+    // console.log('📦 Stock changes to apply:', stockChanges);
     
     // Helper function to apply stock changes to products cache
     const applyStockChanges = (changes: StockChange[]) => {
@@ -717,7 +719,7 @@ export const Invoices: React.FC = () => {
           const change = changes.find(c => c.productId === product.id);
           if (change) {
             const newStock = Math.max(0, product.stock + change.quantityDelta);
-            console.log(`📦 Updated ${product.name} stock: ${product.stock} → ${newStock} (delta: ${change.quantityDelta})`);
+            // console.log(`📦 Updated ${product.name} stock: ${product.stock} → ${newStock} (delta: ${change.quantityDelta})`);
             return { ...product, stock: newStock };
           }
           return product;
@@ -765,14 +767,14 @@ export const Invoices: React.FC = () => {
           toast.success('Invoice updated successfully', {
             description: `Invoice #${updatedInvoice.id} has been updated.`,
           });
-          console.log('✅ Invoice updated via API');
+          // console.log('✅ Invoice updated via API');
           
           // Close modal and reset state on success
           setShowEditModal(false);
           setSelectedInvoice(null);
           
           // Refetch invoices to ensure consistency (async - no need to await)
-          console.log('📡 Refetching invoice data after edit...');
+          // console.log('📡 Refetching invoice data after edit...');
           fetchInvoices(true).catch(err => console.warn('Refetch warning:', err));
           
           return;
@@ -824,7 +826,7 @@ export const Invoices: React.FC = () => {
           toast.success('Invoice deleted successfully', {
             description: `Invoice #${selectedInvoice.id} has been deleted.`,
           });
-          console.log('✅ Invoice deleted via API');
+          // console.log('✅ Invoice deleted via API');
         } catch (error) {
           console.error('❌ Failed to delete invoice via API:', error);
           toast.error('Failed to delete invoice', {
@@ -884,7 +886,7 @@ export const Invoices: React.FC = () => {
         toast.success('Payment recorded successfully', {
           description: `Rs. ${amount.toLocaleString()} payment added to invoice #${invoiceId}.`,
         });
-        console.log('✅ Payment recorded via API');
+        // console.log('✅ Payment recorded via API');
         return;
       } catch (error) {
         console.error('❌ Failed to record payment via API:', error);

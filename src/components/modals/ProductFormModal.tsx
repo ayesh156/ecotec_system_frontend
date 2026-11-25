@@ -364,7 +364,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 setTimeout(() => setAiAutoFillSuccess(false), 3000);
               }
             } catch (dbError) {
-              console.log('DB search failed, using AI result:', dbError);
+              // console.log('DB search failed, using AI result:', dbError);
               const matchedBrand = findBestBrandMatch(analysisResult.brand);
               const matchedCategory = findBestCategoryMatch(analysisResult.category);
 
@@ -385,7 +385,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             }
           }
         } catch (analysisError) {
-          console.log('Image analysis failed:', analysisError);
+          // console.log('Image analysis failed:', analysisError);
         } finally {
           setIsAnalyzingImage(false);
         }

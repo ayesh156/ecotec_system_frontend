@@ -331,7 +331,7 @@ Thank you for your service! 🙏`;
 
       // Send email WITHOUT PDF attachment (faster, more reliable)
       const grnId = grn.apiId || grn.id;
-      console.log('📧 Sending GRN email (no PDF), grnId:', grnId);
+      // console.log('📧 Sending GRN email (no PDF), grnId:', grnId);
       const token = getAccessToken();
       const result = await grnService.sendEmailWithPDF(grnId, undefined, token, effectiveShopId);
 
@@ -384,7 +384,7 @@ Thank you for your service! 🙏`;
           scale: 1.5,
           margin: 5,
         });
-        console.log('📧 GRN PDF generated, size:', pdfBase64?.length || 0, 'bytes');
+        // console.log('📧 GRN PDF generated, size:', pdfBase64?.length || 0, 'bytes');
       } catch (pdfError) {
         console.warn('⚠️ PDF generation failed, will send email without PDF:', pdfError);
         pdfBase64 = undefined;
@@ -394,7 +394,7 @@ Thank you for your service! 🙏`;
 
       // Step 2: Send email via backend with fresh token (use apiId - the database UUID)
       const grnId = grn.apiId || grn.id;
-      console.log('📧 Sending GRN email, grnId:', grnId, 'apiId:', grn.apiId, 'id:', grn.id);
+      // console.log('📧 Sending GRN email, grnId:', grnId, 'apiId:', grn.apiId, 'id:', grn.id);
       const token = getAccessToken();
       
       try {
@@ -417,7 +417,7 @@ Thank you for your service! 🙏`;
                           errorMessage.toLowerCase().includes('connection');
         
         if (isTimeout && pdfBase64) {
-          console.log('⚠️ Email with PDF timed out, retrying without PDF...');
+          // console.log('⚠️ Email with PDF timed out, retrying without PDF...');
           toast.loading('Retrying without PDF attachment...', { id: 'grn-email-pdf' });
           
           // Retry without PDF

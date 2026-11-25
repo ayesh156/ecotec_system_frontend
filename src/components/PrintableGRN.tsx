@@ -23,9 +23,9 @@ export const PrintableGRN = forwardRef<HTMLDivElement, PrintableGRNProps>(
     const shopName = branding?.name || 'ECO SYSTEM COMPUTER';
     const shopSubName = branding?.subName || 'SOLUTIONS';
     const hasCustomLogo = !!branding?.logo;
-    const shopLogo = branding?.logo || '/logo.png';
-    const shopAddress = branding?.address || 'No.14, Mulatiyana junction, Mulatiyana, Matara.';
-    const shopPhone = branding?.phone || '0711453111';
+    const shopLogo = branding?.logo || '/logo.jpg';
+    const shopAddress = branding?.address || 'Akuressa road, Makadura';
+    const shopPhone = branding?.phone || '0412268407 / 0774636561';
     const shopEmail = branding?.email || 'ecosystemcomputersolutions@gmail.com';
 
     const formatCurrency = (amount: number) => {

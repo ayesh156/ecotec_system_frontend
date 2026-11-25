@@ -43,21 +43,29 @@ interface PublicProduct {
 
 /** Convert a POS Product from the backend into the shape ProductCard expects */
 function toCardProduct(p: PublicProduct) {
-  const categoryName = p.category?.name || 'Uncategorized';
-  const brandName = p.brand?.name || '';
+  const categoryName = typeof p.category === 'object' && p.category !== null
+    ? p.category.name
+    : (typeof p.category === 'string' && p.category ? p.category : 'Uncategorized');
+  const brandName = typeof p.brand === 'object' && p.brand !== null
+    ? p.brand.name
+    : (typeof p.brand === 'string' && p.brand ? p.brand : '');
+
+  const price = Number(p.price) || 0;
+  const costPrice = p.costPrice !== null && p.costPrice !== undefined ? Number(p.costPrice) || 0 : 0;
+  const stock = Number(p.stock) || 0;
 
   return {
-    id: parseInt(p.id.replace(/\D/g, '').slice(0, 8)) || Math.random(),
-    name: p.name,
+    id: p.id,
+    name: p.name || 'Unnamed Product',
     category: categoryName.toLowerCase().replace(/\s+/g, '-'),
-    price: p.price,
-    originalPrice: p.costPrice ? p.costPrice * 1.3 : p.price,
+    price,
+    originalPrice: costPrice > 0 ? costPrice * 1.3 : price,
     rating: 0,
     reviews: 0,
-    image: getImageUrl(p.image) || '/placeholder-product.png',
-    badge: p.stock > 5 ? undefined : (p.stock > 0 ? 'Low Stock' : 'Out of Stock'),
+    image: (p as any).imageUrl || getImageUrl(p.image) || '/default-placeholder.png',
+    badge: stock > 5 ? undefined : (stock > 0 ? 'Low Stock' : 'Out of Stock'),
     specs: p.description ? [p.description.slice(0, 40)] : (brandName ? [brandName] : undefined),
-    inStock: p.stock > 0,
+    inStock: stock > 0,
   };
 }
 
@@ -188,7 +196,7 @@ export default function Products() {
           <Grid size={{ xs: 12, lg: 3 }}>
             <Box sx={{ background: 'rgba(28, 28, 30, 0.4)', borderRadius: 4, p: 3, border: '1px solid rgba(255,255,255,0.05)', position: { lg: 'sticky' }, top: { lg: 100 } }}>
               <Typography variant="h6" sx={{ color: '#fff', mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <FilterList sx={{ color: '#00C853' }} /> Filters
+                <FilterList sx={{ color: '#10b981' }} /> Filters
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', backgroundColor: 'rgba(28,28,30,0.6)', borderRadius: 2, border: '1px solid rgba(255,255,255,0.1)', px: 2, py: 1, mb: 4 }}>
                 <Search sx={{ color: '#9a9aa0', mr: 1 }} />
@@ -196,11 +204,11 @@ export default function Products() {
               </Box>
               <Typography sx={{ color: '#f5f5f7', fontWeight: 600, mb: 2 }}>Categories</Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 4 }}>
-                <Button onClick={() => handleCategoryChange('all')} sx={{ justifyContent: 'flex-start', color: activeCategory === 'all' ? '#00C853' : '#c7c7cc', background: activeCategory === 'all' ? 'rgba(0,200,83,0.1)' : 'transparent', textTransform: 'none', fontWeight: activeCategory === 'all' ? 600 : 400 }}>
+                <Button onClick={() => handleCategoryChange('all')} sx={{ justifyContent: 'flex-start', color: activeCategory === 'all' ? '#10b981' : '#c7c7cc', background: activeCategory === 'all' ? 'rgba(16,185,129,0.12)' : 'transparent', textTransform: 'none', fontWeight: activeCategory === 'all' ? 600 : 400 }}>
                   All Products
                 </Button>
                 {categories.map((cat) => (
-                  <Button key={cat.id} onClick={() => handleCategoryChange(cat.id)} sx={{ justifyContent: 'flex-start', color: activeCategory === cat.id ? '#00C853' : '#c7c7cc', background: activeCategory === cat.id ? 'rgba(0,200,83,0.1)' : 'transparent', textTransform: 'none', fontWeight: activeCategory === cat.id ? 600 : 400 }}>
+                  <Button key={cat.id} onClick={() => handleCategoryChange(cat.id)} sx={{ justifyContent: 'flex-start', color: activeCategory === cat.id ? '#10b981' : '#c7c7cc', background: activeCategory === cat.id ? 'rgba(16,185,129,0.12)' : 'transparent', textTransform: 'none', fontWeight: activeCategory === cat.id ? 600 : 400 }}>
                     {cat.name}
                   </Button>
                 ))}
@@ -208,7 +216,7 @@ export default function Products() {
               <Typography sx={{ color: '#f5f5f7', fontWeight: 600, mb: 2 }}>Popular Brands</Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 {brands.slice(0, 8).map((brand) => (
-                  <Chip key={brand} label={brand} variant="outlined" size="small" sx={{ color: '#9a9aa0', borderColor: 'rgba(255,255,255,0.1)', '&:hover': { borderColor: '#00C853', color: '#00C853' } }} />
+                  <Chip key={brand} label={brand} variant="outlined" size="small" sx={{ color: '#9a9aa0', borderColor: 'rgba(255,255,255,0.1)', '&:hover': { borderColor: '#10b981', color: '#10b981' } }} />
                 ))}
               </Box>
             </Box>
@@ -216,10 +224,10 @@ export default function Products() {
           <Grid size={{ xs: 12, lg: 9 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
               <Typography sx={{ color: '#c7c7cc' }}>
-                Showing <Box component="span" sx={{ color: '#00C853', fontWeight: 700 }}>{loading ? '...' : filteredProducts.length}</Box> results
+                Showing <Box component="span" sx={{ color: '#10b981', fontWeight: 700 }}>{loading ? '...' : filteredProducts.length}</Box> results
               </Typography>
               <FormControl size="small" sx={{ minWidth: 200 }}>
-                <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} displayEmpty sx={{ color: '#f5f5f7', background: 'rgba(28, 28, 30, 0.6)', '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.1)' }, '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#00C853' } }}>
+                <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} displayEmpty sx={{ color: '#f5f5f7', background: 'rgba(28, 28, 30, 0.6)', '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.1)' }, '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#10b981' } }}>
                   <MenuItem value="featured">Featured</MenuItem>
                   <MenuItem value="newest">Newest Arrivals</MenuItem>
                   <MenuItem value="price-asc">Price: Low to High</MenuItem>
@@ -246,7 +254,7 @@ export default function Products() {
                 </Grid>
                 {totalPages > 1 && (
                   <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
-                    <Pagination count={totalPages} page={page} onChange={handlePageChange} color="primary" size="large" sx={{ '& .MuiPaginationItem-root': { color: '#c7c7cc', '&.Mui-selected': { backgroundColor: '#00C853', color: '#fff', fontWeight: 700 } } }} />
+                    <Pagination count={totalPages} page={page} onChange={handlePageChange} color="primary" size="large" sx={{ '& .MuiPaginationItem-root': { color: '#c7c7cc', '&.Mui-selected': { backgroundColor: '#10b981', color: '#fff', fontWeight: 700 } } }} />
                   </Box>
                 )}
               </>

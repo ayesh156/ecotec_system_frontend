@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Card,
   CardContent,
@@ -20,7 +21,7 @@ import { useCart } from '../context/CartContext';
 import { getImageUrl } from '../../lib/utils';
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   category: string;
   price: number;
@@ -63,7 +64,10 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
 
-  const discount = calcDiscount(product.originalPrice, product.price);
+  // Safe numeric parsing to prevent NaN or string concatenation
+  const numPrice = Number(product?.price) || 0;
+  const numOriginalPrice = Number(product?.originalPrice) || numPrice;
+  const discount = calcDiscount(numOriginalPrice, numPrice);
 
   const handleImageLoad = useCallback(() => {
     setImageLoading(false);
@@ -74,9 +78,11 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
     setImageError(true);
   }, []);
 
-  const imageSrc = !product.image || imageError
-    ? getFallbackImage(product.category)
-    : getImageUrl(product.image);
+  // Strict fallback chain ensuring missing image values never break rendering
+  const rawImage = (product as any)?.imageUrl || product?.image || '/default-placeholder.png';
+  const imageSrc = !rawImage || imageError
+    ? (product?.category ? getFallbackImage(product.category) : '/default-placeholder.png')
+    : getImageUrl(rawImage);
 
   return (
     <Card
@@ -124,7 +130,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                 : product.badge === 'Hot Deal'
                 ? 'linear-gradient(135deg, #FF5252, #FF1744)'
                 : product.badge === 'New'
-                ? 'linear-gradient(135deg, #00C853, #00E676)'
+                ? 'linear-gradient(135deg, #10b981, #34d399)'
                 : 'linear-gradient(135deg, #7C4DFF, #536DFE)',
             color: '#fff',
             border: 'none',
@@ -153,6 +159,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
       )}
 
       {/* Image */}
+      <Link to={`/products/${product.id}`} style={{ display: 'block', textDecoration: 'none' }}>
       <Box
         sx={{
           position: 'relative',
@@ -220,7 +227,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
               border: '1px solid rgba(255, 255, 255, 0.1)',
               '&:hover': {
                 backgroundColor: 'rgba(0, 200, 83, 0.2)',
-                color: '#00C853',
+                color: '#10b981',
               },
             }}
           >
@@ -235,7 +242,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
               border: '1px solid rgba(255, 255, 255, 0.1)',
               '&:hover': {
                 backgroundColor: 'rgba(0, 200, 83, 0.2)',
-                color: '#00C853',
+                color: '#10b981',
               },
             }}
           >
@@ -270,6 +277,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           </Box>
         )}
       </Box>
+      </Link>
 
       {/* Content */}
       <CardContent
@@ -281,6 +289,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           '&:last-child': { pb: 2.5 },
         }}
       >
+        <Link to={`/products/${product.id}`} style={{ textDecoration: 'none' }}>
         <Typography
           sx={{
             color: '#6e6e73',
@@ -311,6 +320,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         >
           {product.name}
         </Typography>
+        </Link>
 
         {/* Specs */}
         {product.specs && (
@@ -365,13 +375,13 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                 fontFamily: "'Outfit', sans-serif",
                 fontWeight: 800,
                 fontSize: '1.25rem',
-                color: '#00C853',
+                color: '#10b981',
                 lineHeight: 1.2,
               }}
             >
-              {formatPrice(product.price)}
+              {formatPrice(numPrice)}
             </Typography>
-            {product.originalPrice > product.price && (
+            {numOriginalPrice > numPrice && (
               <Typography
                 sx={{
                   fontSize: '0.8rem',
@@ -379,7 +389,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                   textDecoration: 'line-through',
                 }}
               >
-                {formatPrice(product.originalPrice)}
+                {formatPrice(numOriginalPrice)}
               </Typography>
             )}
           </Box>
@@ -387,7 +397,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
             variant="contained"
             size="small"
             disabled={!product.inStock}
-            onClick={() => addToCart(product)}
+            onClick={(event) => { event.stopPropagation(); addToCart(product); }}
             startIcon={<AddShoppingCart sx={{ fontSize: '1rem !important' }} />}
             sx={{
               borderRadius: 2,
@@ -396,11 +406,11 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
               fontSize: '0.78rem',
               minWidth: 'auto',
               background: product.inStock
-                ? 'linear-gradient(135deg, #00C853, #00E676)'
+                ? 'linear-gradient(135deg, #10b981, #34d399)'
                 : undefined,
               '&:hover': product.inStock
                 ? {
-                    background: 'linear-gradient(135deg, #00a847, #00C853)',
+                    background: 'linear-gradient(135deg, #059669, #10b981)',
                     transform: 'scale(1.02)',
                   }
                 : undefined,

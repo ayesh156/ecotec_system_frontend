@@ -240,13 +240,13 @@ export const productService = {
     if (params.shopId) queryParams.append('shopId', params.shopId);
 
     const url = `${API_BASE_URL}/products?${queryParams.toString()}`;
-    console.log('📝 Fetching products from:', url);
+    // console.log('📝 Fetching products from:', url);
     const response = await fetchWithAuth(url, {
       headers: getAuthHeaders(),
     });
     const result = await handleResponse<APIResponse<APIProduct[]>>(response);
     
-    console.log('✅ Loaded products from API:', result.data.length);
+    // console.log('✅ Loaded products from API:', result.data.length);
     return {
       products: result.data,
       pagination: result.pagination || { page: 1, limit: 10, total: result.data.length, totalPages: 1 }
@@ -319,7 +319,7 @@ export const productService = {
    * Create a new product
    */
   async create(data: CreateProductDTO, shopId?: string): Promise<APIProduct> {
-    console.log('📝 Creating product:', data.name);
+    // console.log('📝 Creating product:', data.name);
     const queryParams = shopId ? `?shopId=${shopId}` : '';
     const response = await fetchWithAuth(`${API_BASE_URL}/products${queryParams}`, {
       method: 'POST',
@@ -327,7 +327,7 @@ export const productService = {
       body: JSON.stringify(data),
     });
     const result = await handleResponse<APIResponse<APIProduct>>(response);
-    console.log('✅ Product created:', result.data.id);
+    // console.log('✅ Product created:', result.data.id);
     return result.data;
   },
 
@@ -335,7 +335,7 @@ export const productService = {
    * Update an existing product
    */
   async update(id: string, data: UpdateProductDTO, shopId?: string): Promise<APIProduct> {
-    console.log('📝 Updating product:', id);
+    // console.log('📝 Updating product:', id);
     const queryParams = shopId ? `?shopId=${shopId}` : '';
     const response = await fetchWithAuth(`${API_BASE_URL}/products/${id}${queryParams}`, {
       method: 'PUT',
@@ -343,7 +343,7 @@ export const productService = {
       body: JSON.stringify(data),
     });
     const result = await handleResponse<APIResponse<APIProduct>>(response);
-    console.log('✅ Product updated:', result.data.id);
+    // console.log('✅ Product updated:', result.data.id);
     return result.data;
   },
 
@@ -356,7 +356,7 @@ export const productService = {
     referenceId?: string;
     referenceNumber?: string;
   }): Promise<APIProduct> {
-    console.log('📝 Adjusting product stock:', id, operation, quantity);
+    // console.log('📝 Adjusting product stock:', id, operation, quantity);
     const response = await fetchWithAuth(`${API_BASE_URL}/products/${id}/stock`, {
       method: 'PATCH',
       headers: getAuthHeaders(),
@@ -367,19 +367,27 @@ export const productService = {
       }),
     });
     const result = await handleResponse<APIResponse<APIProduct>>(response);
-    console.log('✅ Product stock adjusted:', result.data.stock);
+    // console.log('✅ Product stock adjusted:', result.data.stock);
     return result.data;
   },
 
   /**
-   * Get product stock movements
+   * Get product stock movements (Audit Trail)
+   * Safely unwraps nested movements array from any backend shape
    */
-  async getStockMovements(id: string): Promise<StockMovement[]> {
-    const response = await fetchWithAuth(`${API_BASE_URL}/products/${id}/stock-movements`, {
+async getStockMovements(id: string): Promise<StockMovement[]> {
+    const response = await fetchWithAuth(`${API_BASE_URL}/products/${id}/movements`, {
       headers: getAuthHeaders(),
     });
-    const result = await handleResponse<APIResponse<StockMovement[]>>(response);
-    return result.data;
+    const result = await handleResponse<any>(response);
+
+    // 🔒 Extract array whether it's directly data, data.movements, or movements property
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result?.data)) return result.data;
+    if (Array.isArray(result?.data?.movements)) return result.data.movements;
+    if (Array.isArray(result?.movements)) return result.movements;
+    
+    return [];
   },
 
   /**
@@ -422,15 +430,16 @@ export const productService = {
    * Delete a product (Admin only)
    */
   async delete(id: string, shopId?: string): Promise<void> {
-    console.log('🗑️ Deleting product:', id);
+    // console.log('🗑️ Deleting product:', id);
     const queryParams = shopId ? `?shopId=${shopId}` : '';
     const response = await fetchWithAuth(`${API_BASE_URL}/products/${id}${queryParams}`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
     await handleResponse<APIResponse<null>>(response);
-    console.log('✅ Product deleted');
+    // console.log('✅ Product deleted');
   },
+
 };
 
 // ===================================
@@ -440,31 +449,50 @@ export const productService = {
 import type { Product } from '../data/mockData';
 
 export const convertAPIProductToFrontend = (apiProduct: APIProduct): Product => {
+  const price = Number(apiProduct.price) || 0;
+  const costPrice = apiProduct.costPrice !== undefined && apiProduct.costPrice !== null ? Number(apiProduct.costPrice) || 0 : undefined;
+  const lastCostPrice = apiProduct.lastCostPrice !== undefined && apiProduct.lastCostPrice !== null ? Number(apiProduct.lastCostPrice) || 0 : undefined;
+  const profitMargin = apiProduct.profitMargin !== undefined && apiProduct.profitMargin !== null ? Number(apiProduct.profitMargin) || 0 : undefined;
+  const stock = Number(apiProduct.stock) || 0;
+  const reservedStock = Number(apiProduct.reservedStock) || 0;
+  const lowStockThreshold = apiProduct.lowStockThreshold !== undefined && apiProduct.lowStockThreshold !== null ? Number(apiProduct.lowStockThreshold) || 10 : 10;
+  const totalPurchased = Number(apiProduct.totalPurchased) || 0;
+  const totalSold = Number(apiProduct.totalSold) || 0;
+
+  // Gracefully resolve relational or flat category & brand
+  const categoryName = typeof apiProduct.category === 'object' && apiProduct.category !== null
+    ? (apiProduct.category as { name?: string }).name || 'Uncategorized'
+    : (typeof apiProduct.category === 'string' && apiProduct.category ? apiProduct.category : 'Uncategorized');
+
+  const brandName = typeof apiProduct.brand === 'object' && apiProduct.brand !== null
+    ? (apiProduct.brand as { name?: string }).name || 'Unknown'
+    : (typeof apiProduct.brand === 'string' && apiProduct.brand ? apiProduct.brand : 'Unknown');
+
   return {
     id: apiProduct.id,
-    name: apiProduct.name,
+    name: apiProduct.name || 'Unnamed Product',
     description: apiProduct.description || '',
     serialNumber: apiProduct.serialNumber || '',
     barcode: apiProduct.barcode,
-    price: apiProduct.price,
-    sellingPrice: apiProduct.price,
-    costPrice: apiProduct.costPrice,
-    lastCostPrice: apiProduct.lastCostPrice,
-    profitMargin: apiProduct.profitMargin,
-    stock: apiProduct.stock,
-    reservedStock: apiProduct.reservedStock,
-    availableStock: apiProduct.stock - apiProduct.reservedStock,
-    lowStockThreshold: apiProduct.lowStockThreshold,
+    price,
+    sellingPrice: price,
+    costPrice,
+    lastCostPrice,
+    profitMargin,
+    stock,
+    reservedStock,
+    availableStock: stock - reservedStock,
+    lowStockThreshold,
     warranty: apiProduct.warranty,
     image: apiProduct.image,
-    category: apiProduct.category?.name || 'Uncategorized',
-    brand: apiProduct.brand?.name || 'Unknown',
+    category: categoryName,
+    brand: brandName,
     lastGRNId: apiProduct.lastGRNId,
     lastGRNDate: apiProduct.lastGRNDate,
-    totalPurchased: apiProduct.totalPurchased,
-    totalSold: apiProduct.totalSold,
-    createdAt: apiProduct.createdAt,
-    updatedAt: apiProduct.updatedAt,
+    totalPurchased,
+    totalSold,
+    createdAt: apiProduct.createdAt || new Date().toISOString(),
+    updatedAt: apiProduct.updatedAt || new Date().toISOString(),
   };
 };
 
@@ -493,5 +521,7 @@ export const convertFrontendToAPIProduct = (product: Partial<Product>, categoryI
   
   return data;
 };
+
+
 
 export default productService;

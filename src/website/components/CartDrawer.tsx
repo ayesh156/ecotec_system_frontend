@@ -32,7 +32,7 @@ export default function CartDrawer() {
   } = useCart();
 
   const handleWhatsAppOrder = () => {
-    let message = '🛒 *New Order from Ecotec Website*\n\n';
+    let message = '🛒 *New Order from Ecotec Computer Solutions Website*\n\n';
     items.forEach((item, i) => {
       message += `${i + 1}. ${item.name} x${item.quantity} - ${formatPrice(item.price * item.quantity)}\n`;
     });
@@ -76,7 +76,7 @@ export default function CartDrawer() {
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <ShoppingBag sx={{ color: '#00C853' }} />
+            <ShoppingBag sx={{ color: '#10b981' }} />
             <Typography
               variant="h6"
               sx={{
@@ -100,7 +100,7 @@ export default function CartDrawer() {
                 sx={{
                   fontSize: '0.75rem',
                   fontWeight: 700,
-                  color: '#69F0AE',
+                  color: '#34d399',
                 }}
               >
                 {cartCount} items
@@ -187,7 +187,7 @@ export default function CartDrawer() {
                       sx={{
                         fontWeight: 700,
                         fontSize: '0.95rem',
-                        color: '#00C853',
+                        color: '#10b981',
                         mb: 1,
                       }}
                     >
@@ -270,7 +270,7 @@ export default function CartDrawer() {
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
               <Typography sx={{ color: '#9a9aa0' }}>Delivery</Typography>
-              <Typography sx={{ color: '#69F0AE', fontWeight: 600, fontSize: '0.9rem' }}>
+              <Typography sx={{ color: '#34d399', fontWeight: 600, fontSize: '0.9rem' }}>
                 FREE
               </Typography>
             </Box>
@@ -279,7 +279,7 @@ export default function CartDrawer() {
               <Typography sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: '#f5f5f7', fontSize: '1.1rem' }}>
                 Total
               </Typography>
-              <Typography sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: '1.3rem', color: '#00C853' }}>
+              <Typography sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: '1.3rem', color: '#10b981' }}>
                 {formatPrice(cartTotal)}
               </Typography>
             </Box>

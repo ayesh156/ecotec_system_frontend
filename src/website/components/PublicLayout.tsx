@@ -9,8 +9,8 @@ import CartDrawer from './CartDrawer';
 const websiteTheme = createTheme({
   palette: {
     mode: 'dark',
-    primary: { main: '#00C853', light: '#69F0AE', dark: '#00a847' },
-    secondary: { main: '#007AFF' },
+    primary: { main: '#10b981', light: '#34d399', dark: '#059669' },
+    secondary: { main: '#059669' },
     background: { default: '#0a0a0c', paper: '#1c1c1e' },
     text: { primary: '#f5f5f7', secondary: '#9a9aa0' },
   },

@@ -466,11 +466,13 @@ export const QuotationForm: React.FC = () => {
       return;
     }
 
-    const subtotal = formData.items.reduce((sum, item) => sum + item.total, 0);
-    const discountAmount = (subtotal * formData.discountPercent) / 100;
-    const afterDiscount = subtotal - discountAmount;
-    const taxAmount = (afterDiscount * formData.taxPercent) / 100;
-    const total = afterDiscount + taxAmount;
+    const subtotal = Math.max(0, formData.items.reduce((sum, item) => sum + (Number(item.total) || 0), 0));
+    const safeDiscountPercent = Math.min(100, Math.max(0, Number(formData.discountPercent) || 0));
+    const safeTaxPercent = Math.max(0, Number(formData.taxPercent) || 0);
+    const discountAmount = Math.min(subtotal, (subtotal * safeDiscountPercent) / 100);
+    const afterDiscount = Math.max(0, subtotal - discountAmount);
+    const taxAmount = Math.max(0, (afterDiscount * safeTaxPercent) / 100);
+    const total = Math.max(0, afterDiscount + taxAmount);
 
     setFormData(prev => ({
       ...prev,
@@ -796,8 +798,8 @@ export const QuotationForm: React.FC = () => {
     const qNum = quotationNumber;
     const title = downloadAsPdf ? `Quotation PDF - ${qNum}` : `Print Quotation - ${qNum}`;
     win.document.write('<html><head><title>' + title + '</title>');
-    // Add print CSS with explicit color-adjust for PDF/print fidelity
-    win.document.write('<style>@media print { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }</style>');
+    // Add print CSS with explicit color-adjust and A4 portrait safe margins for PDF/print fidelity
+    win.document.write('<style>@media print { @page { size: A4 portrait; margin: 8mm 10mm; } -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }</style>');
     win.document.write('</head><body>');
     win.document.write(printRef.current.innerHTML);
     win.document.write('</body></html>');

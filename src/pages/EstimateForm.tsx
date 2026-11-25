@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useDataCache } from '../contexts/DataCacheContext';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { useShopBranding } from '../contexts/ShopBrandingContext';
 import { toast } from 'sonner';
 import { estimateService, convertAPIEstimateToFrontend, type CreateEstimateData } from '../services/estimateService';
 import type { Product } from '../data/mockData';
@@ -111,6 +112,7 @@ const defaultTermsTemplates = [
 
 export const EstimateForm: React.FC = () => {
   const { theme } = useTheme();
+  const { branding: shopBranding } = useShopBranding();
   const navigate = useNavigate();
   const { id } = useParams();
   const location = useLocation();
@@ -369,16 +371,16 @@ export const EstimateForm: React.FC = () => {
     // Don't recalculate while loading estimate data
     if (isLoadingEstimate) return;
     
-    const subtotal = formData.items.reduce(
+    const subtotal = Math.max(0, formData.items.reduce(
       (sum, item) => sum + (Number(item.total) || (Number(item.quantity || 1) * Number(item.unitPrice || 0))),
       0
-    );
-    const discountPercent = Number(formData.discountPercent) || 0;
-    const taxPercent = Number(formData.taxPercent) || 0;
-    const discountAmount = (subtotal * discountPercent) / 100;
-    const afterDiscount = subtotal - discountAmount;
-    const taxAmount = (afterDiscount * taxPercent) / 100;
-    const total = subtotal - discountAmount + taxAmount;
+    ));
+    const discountPercent = Math.min(100, Math.max(0, Number(formData.discountPercent) || 0));
+    const taxPercent = Math.max(0, Number(formData.taxPercent) || 0);
+    const discountAmount = Math.min(subtotal, (subtotal * discountPercent) / 100);
+    const afterDiscount = Math.max(0, subtotal - discountAmount);
+    const taxAmount = Math.max(0, (afterDiscount * taxPercent) / 100);
+    const total = Math.max(0, afterDiscount + taxAmount);
 
     setFormData(prev => ({
       ...prev,
@@ -697,7 +699,8 @@ export const EstimateForm: React.FC = () => {
     const win = window.open('', '_blank');
     if (!win) return;
     win.document.write('<html><head><title>Estimate - ' + (isEditing ? `${id}` : estimateNumber) + '</title>');
-    win.document.write('<style>@media print { @page { size: A4 portrait; margin: 0; } }</style>');
+    // Print CSS: A4 portrait with safe margins (no clipping) + exact color for headers/watermarks
+    win.document.write('<style>@media print { @page { size: A4 portrait; margin: 8mm 10mm; } -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }</style>');
     win.document.write('</head><body>');
     win.document.write(printRef.current.innerHTML);
     win.document.write('</body></html>');
@@ -1551,7 +1554,7 @@ export const EstimateForm: React.FC = () => {
                         min="0"
                         max="100"
                         value={formData.discountPercent}
-                        onChange={(e) => handleInputChange('discountPercent', parseFloat(e.target.value) || 0)}
+                        onChange={(e) => handleInputChange('discountPercent', Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)))}
                         className={`w-16 px-2 py-1.5 rounded-lg border text-center text-sm font-medium transition-all ${
                           theme === 'dark'
                             ? 'bg-slate-900/60 border-emerald-500/40 text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
@@ -1634,7 +1637,7 @@ export const EstimateForm: React.FC = () => {
                         : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
                   }`}
                 >
-                  <Eye className={`w-5 h-5 ${formData.items.length === 0 || !formData.customerName ? 'text-slate-500' : 'text-blue-500'}`} />
+                  <Eye className={`w-5 h-5 ${formData.items.length === 0 || !formData.customerName ? 'text-slate-500' : 'text-emerald-500'}`} />
                   <span>Preview Estimate</span>
                 </button>
                 <button
@@ -1679,7 +1682,7 @@ export const EstimateForm: React.FC = () => {
 
       {/* Hidden Printable Component */}
       <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
-        <PrintableEstimate ref={printRef} estimate={getEstimateData()} />
+        <PrintableEstimate ref={printRef} estimate={getEstimateData()} branding={shopBranding} />
       </div>
 
       {/* Preview Modal */}
@@ -1715,7 +1718,7 @@ export const EstimateForm: React.FC = () => {
             </div>
             {/* Preview Content */}
             <div className="p-4 overflow-auto" style={{ transform: 'scale(0.85)', transformOrigin: 'top center' }}>
-              <PrintableEstimate estimate={getEstimateData()} />
+              <PrintableEstimate estimate={getEstimateData()} branding={shopBranding} />
             </div>
           </div>
         </div>

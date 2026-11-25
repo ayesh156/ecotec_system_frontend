@@ -320,23 +320,33 @@ export const convertAPIEstimateToFrontend = (apiEstimate: APIEstimate): Frontend
   const taxTotal = toNum(apiEstimate.taxTotal);
   const grandTotal = toNum(apiEstimate.grandTotal);
 
+  const customerName = typeof apiEstimate.customer === 'object' && apiEstimate.customer !== null
+    ? (apiEstimate.customer as { name?: string }).name || ''
+    : (typeof (apiEstimate as any).customerName === 'string' ? (apiEstimate as any).customerName : '');
+
+  const customerPhone = typeof apiEstimate.customer === 'object' && apiEstimate.customer !== null
+    ? (apiEstimate.customer as { phone?: string }).phone || ''
+    : (typeof (apiEstimate as any).customerPhone === 'string' ? (apiEstimate as any).customerPhone : '');
+
   return {
     id: apiEstimate.estimateNumber || apiEstimate.id,
     apiId: apiEstimate.id,
     estimateNumber: apiEstimate.estimateNumber,
     customerId: apiEstimate.customerId,
-    customerName: apiEstimate.customer?.name || '',
-    customerPhone: apiEstimate.customer?.phone || '',
-    customerEmail: apiEstimate.customer?.email,
-    customerAddress: apiEstimate.customer?.address,
+    customerName,
+    customerPhone,
+    customerEmail: typeof apiEstimate.customer === 'object' && apiEstimate.customer !== null ? apiEstimate.customer.email : undefined,
+    customerAddress: typeof apiEstimate.customer === 'object' && apiEstimate.customer !== null ? apiEstimate.customer.address : undefined,
     estimateDate,
     expiryDate,
     items: (apiEstimate.items || []).map((item): FrontendEstimateItem => ({
       id: item.id,
       productId: item.productId || undefined,
-      productName: item.product?.name || item.description,
+      productName: (typeof item.product === 'object' && item.product !== null && (item.product as { name?: string }).name)
+        ? (item.product as { name?: string }).name!
+        : (item.description || 'Item'),
       description: item.description,
-      quantity: item.quantity,
+      quantity: toNum(item.quantity),
       unitPrice: toNum(item.unitPrice),
       discount: toNum(item.discount),
       total: toNum(item.total),
@@ -352,8 +362,8 @@ export const convertAPIEstimateToFrontend = (apiEstimate: APIEstimate): Frontend
     terms: apiEstimate.terms,
     internalNotes: apiEstimate.internalNotes,
     convertedToInvoice: apiEstimate.status === 'CONVERTED',
-    createdAt: apiEstimate.createdAt,
-    updatedAt: apiEstimate.updatedAt,
+    createdAt: apiEstimate.createdAt || new Date().toISOString(),
+    updatedAt: apiEstimate.updatedAt || new Date().toISOString(),
   };
 };
 

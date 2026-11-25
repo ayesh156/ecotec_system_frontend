@@ -498,7 +498,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             // SUPER_ADMIN not viewing a shop: Show Ecosystem branding
             <>
               <div className="relative flex-shrink-0">
-                <img src="/logo.png" alt="Eco System" className="w-10 h-10 object-contain" />
+                <img src="/logo.png" alt="Ecotec Computer Solutions" className="w-10 h-10 object-contain" />
               </div>
               {!sidebarCollapsed && (
                 <div className="flex flex-col overflow-hidden">
@@ -518,7 +518,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 {branding.logo ? (
                   <img src={branding.logo} alt="Shop Logo" className="w-10 h-10 object-contain" />
                 ) : (
-                  <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                  <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center">
                     <Building className="w-6 h-6 text-white" />
                   </div>
                 )}
@@ -526,11 +526,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               {!sidebarCollapsed && (
                 <div className="flex flex-col overflow-hidden">
                   <span className={`text-base font-bold whitespace-nowrap ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                    {branding.name || 'ECOTEC'}
+                    {branding.name || 'Ecotec Computer Solutions'}
                   </span>
-                  {branding.subName && (
+                  {(branding.subName || 'Computers') && (
                     <span className={`text-[9px] -mt-0.5 tracking-wider uppercase whitespace-nowrap ${theme === 'dark' ? 'text-white/70' : 'text-slate-600'}`}>
-                      {branding.subName.toUpperCase()}
+                      {(branding.subName || 'Computers').toUpperCase()}
                     </span>
                   )}
                 </div>
@@ -593,8 +593,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 ${
                         parentActive
                           ? theme === 'dark'
-                            ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400 shadow-lg shadow-emerald-500/10 cursor-pointer'
-                            : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600 shadow-lg shadow-emerald-500/10 cursor-pointer'
+                            ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400 shadow-lg shadow-blue-500/10 cursor-pointer'
+                            : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600 shadow-lg shadow-blue-500/10 cursor-pointer'
                           : theme === 'dark'
                             ? 'text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer'
                             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer'
@@ -603,12 +603,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                     >
                       {/* Active indicator bar */}
                       {parentActive && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                       )}
 
                       <Icon className={`w-5 h-5 flex-shrink-0 transition-transform ${
                         parentActive 
-                          ? 'text-emerald-500 group-hover:scale-110' 
+                          ? 'text-blue-500 group-hover:scale-110' 
                           : 'group-hover:scale-110'
                       }`} />
 
@@ -628,14 +628,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                           )}
                           {item.badge && (
                             <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${theme === 'dark'
-                                ? 'bg-emerald-500/20 text-emerald-400'
-                                : 'bg-emerald-100 text-emerald-600'
+                                ? 'bg-blue-500/20 text-blue-400'
+                                : 'bg-blue-100 text-blue-600'
                               }`}>
                               {item.badge}
                             </span>
                           )}
                           <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''
-                            } ${parentActive ? 'text-emerald-500' : ''}`} />
+                            } ${parentActive ? 'text-blue-500' : ''}`} />
                         </>
                       )}
 
@@ -659,8 +659,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                           {/* Popover Header */}
                           <div className={`px-4 py-2.5 border-b ${theme === 'dark' ? 'border-slate-700/50' : 'border-slate-200'}`}>
                             <div className="flex items-center gap-2">
-                              <div className={`p-1.5 rounded-lg ${theme === 'dark' ? 'bg-emerald-500/20' : 'bg-emerald-50'}`}>
-                                <Icon className="w-4 h-4 text-emerald-500" />
+                              <div className={`p-1.5 rounded-lg ${theme === 'dark' ? 'bg-blue-500/20' : 'bg-blue-50'}`}>
+                                <Icon className="w-4 h-4 text-blue-500" />
                               </div>
                               <span className="font-semibold">{item.label}</span>
                             </div>
@@ -676,12 +676,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                                   key={subItem.path}
                                   to={subItem.path}
                                   className={`flex items-center gap-2 px-2 py-2 rounded-lg transition-colors ${subActive
-                                      ? theme === 'dark' ? 'text-emerald-400 bg-emerald-500/20' : 'text-emerald-600 bg-emerald-50'
+                                      ? theme === 'dark' ? 'text-blue-400 bg-blue-500/20' : 'text-blue-600 bg-blue-50'
                                       : theme === 'dark' ? 'hover:bg-slate-700 text-slate-300' : 'hover:bg-slate-100 text-slate-600'
                                     }`}
                                   onClick={() => setCollapsedPopover(null)}
                                 >
-                                  <SubIcon className={`w-4 h-4 ${subActive ? 'text-emerald-500' : ''}`} />
+                                  <SubIcon className={`w-4 h-4 ${subActive ? 'text-blue-500' : ''}`} />
                                   {subItem.label}
                                 </Link>
                               );
@@ -695,8 +695,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       to={item.path}
                       className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 ${exactActive
                           ? theme === 'dark'
-                            ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400 shadow-lg shadow-emerald-500/10'
-                            : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600 shadow-lg shadow-emerald-500/10'
+                            ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400 shadow-lg shadow-blue-500/10'
+                            : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600 shadow-lg shadow-blue-500/10'
                           : theme === 'dark'
                             ? 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -705,10 +705,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                     >
                       {/* Active indicator bar */}
                       {exactActive && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                       )}
 
-                      <Icon className={`w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110 ${exactActive ? 'text-emerald-500' : ''
+                      <Icon className={`w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110 ${exactActive ? 'text-blue-500' : ''
                         }`} />
 
                       {!sidebarCollapsed && (
@@ -725,8 +725,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                           )}
                           {item.badge && (
                             <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${theme === 'dark'
-                                ? 'bg-emerald-500/20 text-emerald-400'
-                                : 'bg-emerald-100 text-emerald-600'
+                                ? 'bg-blue-500/20 text-blue-400'
+                                : 'bg-blue-100 text-blue-600'
                               }`}>
                               {item.badge}
                             </span>
@@ -740,7 +740,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                           }`}>
                           {item.label}
                           {item.badge && (
-                            <span className="ml-2 px-1.5 py-0.5 text-[10px] bg-emerald-500 text-white rounded-full">
+                            <span className="ml-2 px-1.5 py-0.5 text-[10px] bg-blue-500 text-white rounded-full">
                               {item.badge}
                             </span>
                           )}
@@ -764,24 +764,24 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                             to={subItem.path}
                             className={`group relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${subActive
                                 ? theme === 'dark'
-                                  ? 'bg-emerald-500/10 text-emerald-400'
-                                  : 'bg-emerald-50 text-emerald-600'
+                                  ? 'bg-blue-500/10 text-blue-400'
+                                  : 'bg-blue-50 text-blue-600'
                                 : theme === 'dark'
                                   ? 'text-slate-400 hover:text-white hover:bg-slate-800/30'
                                   : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                               }`}
                           >
                             {subActive && (
-                              <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ${theme === 'dark' ? 'bg-emerald-500' : 'bg-emerald-500'
+                              <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ${theme === 'dark' ? 'bg-blue-500' : 'bg-blue-500'
                                 }`} />
                             )}
-                            <SubIcon className={`w-4 h-4 flex-shrink-0 ${subActive ? 'text-emerald-500' : ''}`} />
+                            <SubIcon className={`w-4 h-4 flex-shrink-0 ${subActive ? 'text-blue-500' : ''}`} />
                             <span className="flex-1">{subItem.label}</span>
                             {subItem.badge && (
                               <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full min-w-[20px] text-center ${
                                 theme === 'dark'
-                                  ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-400 border border-emerald-500/30'
-                                  : 'bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-600 border border-emerald-200'
+                                  ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-blue-400 border border-blue-500/30'
+                                  : 'bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-600 border border-blue-200'
                               }`}>
                                 {subItem.badge}
                               </span>
@@ -842,8 +842,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 ${
                         parentActive
                           ? theme === 'dark'
-                            ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400 shadow-lg shadow-emerald-500/10 cursor-pointer'
-                            : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600 shadow-lg shadow-emerald-500/10 cursor-pointer'
+                            ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400 shadow-lg shadow-blue-500/10 cursor-pointer'
+                            : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600 shadow-lg shadow-blue-500/10 cursor-pointer'
                           : theme === 'dark'
                             ? 'text-slate-400 hover:text-white hover:bg-slate-800/50 cursor-pointer'
                             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer'
@@ -851,11 +851,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       title={sidebarCollapsed ? item.label : undefined}
                     >
                       {parentActive && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                       )}
 
                       <Icon className={`w-5 h-5 flex-shrink-0 transition-transform ${
-                        parentActive ? 'text-emerald-500 group-hover:scale-110' : 'group-hover:scale-110'
+                        parentActive ? 'text-blue-500 group-hover:scale-110' : 'group-hover:scale-110'
                       }`} />
 
                       {!sidebarCollapsed && (
@@ -868,7 +868,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                                 : 'bg-amber-100 text-amber-700 border border-amber-200'
                             }`}>Hidden</span>
                           )}
-                          <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''} ${parentActive ? 'text-emerald-500' : ''}`} />
+                          <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''} ${parentActive ? 'text-blue-500' : ''}`} />
                         </>
                       )}
 
@@ -887,8 +887,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
                           <div className={`px-4 py-2.5 border-b ${theme === 'dark' ? 'border-slate-700/50' : 'border-slate-200'}`}>
                             <div className="flex items-center gap-2">
-                              <div className={`p-1.5 rounded-lg ${theme === 'dark' ? 'bg-emerald-500/20' : 'bg-emerald-50'}`}>
-                                <Icon className="w-4 h-4 text-emerald-500" />
+                              <div className={`p-1.5 rounded-lg ${theme === 'dark' ? 'bg-blue-500/20' : 'bg-blue-50'}`}>
+                                <Icon className="w-4 h-4 text-blue-500" />
                               </div>
                               <span className="font-semibold">{item.label}</span>
                             </div>
@@ -903,12 +903,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                                   key={subItem.path}
                                   to={subItem.path}
                                   className={`flex items-center gap-2 px-2 py-2 rounded-lg transition-colors ${subActive
-                                      ? theme === 'dark' ? 'text-emerald-400 bg-emerald-500/20' : 'text-emerald-600 bg-emerald-50'
+                                      ? theme === 'dark' ? 'text-blue-400 bg-blue-500/20' : 'text-blue-600 bg-blue-50'
                                       : theme === 'dark' ? 'hover:bg-slate-700 text-slate-300' : 'hover:bg-slate-100 text-slate-600'
                                     }`}
                                   onClick={() => setCollapsedPopover(null)}
                                 >
-                                  <SubIcon className={`w-4 h-4 ${subActive ? 'text-emerald-500' : ''}`} />
+                                  <SubIcon className={`w-4 h-4 ${subActive ? 'text-blue-500' : ''}`} />
                                   {subItem.label}
                                 </Link>
                               );
@@ -922,8 +922,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       to={item.path}
                       className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all duration-200 ${exactActive
                           ? theme === 'dark'
-                            ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400 shadow-lg shadow-emerald-500/10'
-                            : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600 shadow-lg shadow-emerald-500/10'
+                            ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400 shadow-lg shadow-blue-500/10'
+                            : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600 shadow-lg shadow-blue-500/10'
                           : theme === 'dark'
                             ? 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -931,9 +931,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       title={sidebarCollapsed ? item.label : undefined}
                     >
                       {exactActive && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                       )}
-                      <Icon className={`w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110 ${exactActive ? 'text-emerald-500' : ''}`} />
+                      <Icon className={`w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110 ${exactActive ? 'text-blue-500' : ''}`} />
                       {!sidebarCollapsed && (
                         <>
                           <span className="flex-1">{item.label}</span>
@@ -969,23 +969,23 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                             to={subItem.path}
                             className={`group relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${subActive
                                 ? theme === 'dark'
-                                  ? 'bg-emerald-500/10 text-emerald-400'
-                                  : 'bg-emerald-50 text-emerald-600'
+                                  ? 'bg-blue-500/10 text-blue-400'
+                                  : 'bg-blue-50 text-blue-600'
                                 : theme === 'dark'
                                   ? 'text-slate-400 hover:text-white hover:bg-slate-800/30'
                                   : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                               }`}
                           >
                             {subActive && (
-                              <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ${theme === 'dark' ? 'bg-emerald-500' : 'bg-emerald-500'}`} />
+                              <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ${theme === 'dark' ? 'bg-blue-500' : 'bg-blue-500'}`} />
                             )}
-                            <SubIcon className={`w-4 h-4 flex-shrink-0 ${subActive ? 'text-emerald-500' : ''}`} />
+                            <SubIcon className={`w-4 h-4 flex-shrink-0 ${subActive ? 'text-blue-500' : ''}`} />
                             <span className="flex-1">{subItem.label}</span>
                             {subItem.badge && (
                               <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full min-w-[20px] text-center ${
                                 theme === 'dark'
-                                  ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-400 border border-emerald-500/30'
-                                  : 'bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-600 border border-emerald-200'
+                                  ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-blue-400 border border-blue-500/30'
+                                  : 'bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-600 border border-blue-200'
                               }`}>
                                 {subItem.badge}
                               </span>
@@ -1060,7 +1060,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             // SUPER_ADMIN: Show Ecosystem branding
             <>
               <div className="flex-shrink-0">
-                <img src='logo.png' alt="Eco System" className="w-10 h-10 object-contain" />
+                <img src="/logo.png" alt="Ecotec Computer Solutions" className="w-10 h-10 object-contain" />
               </div>
               <div className="flex flex-col">
                 <span className={`text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
@@ -1078,18 +1078,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 {branding.logo ? (
                   <img src={branding.logo} alt="Shop Logo" className="w-10 h-10 object-contain" />
                 ) : (
-                  <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center">
                     <Building className="w-6 h-6 text-white" />
                   </div>
                 )}
               </div>
               <div className="flex flex-col">
                 <span className={`text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                  {branding.name || 'ECOTEC'}
+                  {branding.name || 'Ecotec Computer Solutions'}
                 </span>
-                {branding.subName && (
+                {(branding.subName || 'Computers') && (
                   <span className={`text-[9px] -mt-0.5 tracking-wider uppercase ${theme === 'dark' ? 'text-white/70' : 'text-slate-600'}`}>
-                    {branding.subName.toUpperCase()}
+                    {(branding.subName || 'Computers').toUpperCase()}
                   </span>
                 )}
               </div>
@@ -1128,28 +1128,28 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       onClick={() => toggleMenu(item.path)}
                       className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all cursor-pointer ${parentActive
                           ? theme === 'dark'
-                            ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400'
-                            : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600'
+                            ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400'
+                            : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600'
                           : theme === 'dark'
                             ? 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                         }`}
                     >
                       {parentActive && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                       )}
-                      <Icon className={`w-5 h-5 ${parentActive ? 'text-emerald-500' : ''}`} />
+                      <Icon className={`w-5 h-5 ${parentActive ? 'text-blue-500' : ''}`} />
                       <span className="flex-1">
                         {item.label}
                       </span>
                       {item.badge && (
-                        <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${theme === 'dark' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-600'
+                        <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${theme === 'dark' ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-600'
                           }`}>
                           {item.badge}
                         </span>
                       )}
                       <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''
-                        } ${parentActive ? 'text-emerald-500' : ''}`} />
+                        } ${parentActive ? 'text-blue-500' : ''}`} />
                     </div>
 
                     {/* Sub Items */}
@@ -1166,23 +1166,23 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                               onClick={() => setMobileSidebarOpen(false)}
                               className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${subActive
                                   ? theme === 'dark'
-                                    ? 'bg-emerald-500/10 text-emerald-400'
-                                    : 'bg-emerald-50 text-emerald-600'
+                                    ? 'bg-blue-500/10 text-blue-400'
+                                    : 'bg-blue-50 text-blue-600'
                                   : theme === 'dark'
                                     ? 'text-slate-400 hover:text-white hover:bg-slate-800/30'
                                     : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                                 }`}
                             >
                               {subActive && (
-                                <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500`} />
+                                <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-blue-500`} />
                               )}
-                              <SubIcon className={`w-4 h-4 ${subActive ? 'text-emerald-500' : ''}`} />
+                              <SubIcon className={`w-4 h-4 ${subActive ? 'text-blue-500' : ''}`} />
                               <span className="flex-1">{subItem.label}</span>
                               {subItem.badge && (
                                 <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full min-w-[20px] text-center ${
                                   theme === 'dark'
-                                    ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-400 border border-emerald-500/30'
-                                    : 'bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-600 border border-emerald-200'
+                                    ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-blue-400 border border-blue-500/30'
+                                    : 'bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-600 border border-blue-200'
                                 }`}>
                                   {subItem.badge}
                                 </span>
@@ -1199,20 +1199,20 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                     onClick={() => setMobileSidebarOpen(false)}
                     className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all ${exactActive
                         ? theme === 'dark'
-                          ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400'
-                          : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600'
+                          ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400'
+                          : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600'
                         : theme === 'dark'
                           ? 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                       }`}
                   >
                     {exactActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                     )}
-                    <Icon className={`w-5 h-5 ${exactActive ? 'text-emerald-500' : ''}`} />
+                    <Icon className={`w-5 h-5 ${exactActive ? 'text-blue-500' : ''}`} />
                     <span className="flex-1">{item.label}</span>
                     {item.badge && (
-                      <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${theme === 'dark' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-600'
+                      <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${theme === 'dark' ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-600'
                         }`}>
                         {item.badge}
                       </span>
@@ -1242,19 +1242,19 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       onClick={() => toggleMenu(item.path)}
                       className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all cursor-pointer ${parentActive
                           ? theme === 'dark'
-                            ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400'
-                            : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600'
+                            ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400'
+                            : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600'
                           : theme === 'dark'
                             ? 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                         }`}
                     >
                       {parentActive && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                       )}
-                      <Icon className={`w-5 h-5 ${parentActive ? 'text-emerald-500' : ''}`} />
+                      <Icon className={`w-5 h-5 ${parentActive ? 'text-blue-500' : ''}`} />
                       <span className="flex-1">{item.label}</span>
-                      <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''} ${parentActive ? 'text-emerald-500' : ''}`} />
+                      <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''} ${parentActive ? 'text-blue-500' : ''}`} />
                     </div>
 
                     {/* Sub Items */}
@@ -1270,23 +1270,23 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                               onClick={() => setMobileSidebarOpen(false)}
                               className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${subActive
                                   ? theme === 'dark'
-                                    ? 'bg-emerald-500/10 text-emerald-400'
-                                    : 'bg-emerald-50 text-emerald-600'
+                                    ? 'bg-blue-500/10 text-blue-400'
+                                    : 'bg-blue-50 text-blue-600'
                                   : theme === 'dark'
                                     ? 'text-slate-400 hover:text-white hover:bg-slate-800/30'
                                     : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                                 }`}
                             >
                               {subActive && (
-                                <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500`} />
+                                <div className={`absolute -left-[18px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-blue-500`} />
                               )}
-                              <SubIcon className={`w-4 h-4 ${subActive ? 'text-emerald-500' : ''}`} />
+                              <SubIcon className={`w-4 h-4 ${subActive ? 'text-blue-500' : ''}`} />
                               <span className="flex-1">{subItem.label}</span>
                               {subItem.badge && (
                                 <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full min-w-[20px] text-center ${
                                   theme === 'dark'
-                                    ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-400 border border-emerald-500/30'
-                                    : 'bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-600 border border-emerald-200'
+                                    ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-blue-400 border border-blue-500/30'
+                                    : 'bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-600 border border-blue-200'
                                 }`}>
                                   {subItem.badge}
                                 </span>
@@ -1303,17 +1303,17 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                     onClick={() => setMobileSidebarOpen(false)}
                     className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all ${exactActive
                         ? theme === 'dark'
-                          ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-400'
-                          : 'bg-gradient-to-r from-emerald-500/10 to-teal-500/5 text-emerald-600'
+                          ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-blue-400'
+                          : 'bg-gradient-to-r from-blue-500/10 to-cyan-500/5 text-blue-600'
                         : theme === 'dark'
                           ? 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                       }`}
                   >
                     {exactActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-r-full" />
                     )}
-                    <Icon className={`w-5 h-5 ${exactActive ? 'text-emerald-500' : ''}`} />
+                    <Icon className={`w-5 h-5 ${exactActive ? 'text-blue-500' : ''}`} />
                     <span>{item.label}</span>
                   </Link>
                 )}
@@ -1329,7 +1329,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     <div className={`min-h-screen overflow-x-hidden transition-colors duration-300 ${theme === 'dark' ? 'bg-[#0a0f1a]' : 'bg-slate-100'}`}>
       {/* Ambient background effects - only in dark mode */}
       <div className={`fixed inset-0 overflow-hidden pointer-events-none transition-opacity duration-300 ${theme === 'dark' ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px]" />
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px]" />
         <div className="absolute top-1/2 -left-40 w-80 h-80 bg-blue-500/10 rounded-full blur-[100px]" />
         <div className="absolute -bottom-40 right-1/3 w-72 h-72 bg-purple-500/10 rounded-full blur-[100px]" />
       </div>
@@ -1378,8 +1378,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                   onClick={() => { setSearchPopupOpen(!searchPopupOpen); setTimeout(() => searchInputRef.current?.focus(), 100); }}
                   className={`p-2.5 rounded-xl border transition-all ${searchPopupOpen
                     ? theme === 'dark'
-                      ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400'
-                      : 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                      ? 'bg-blue-500/20 border-blue-500/30 text-blue-400'
+                      : 'bg-blue-50 border-blue-200 text-blue-600'
                     : theme === 'dark'
                       ? 'bg-slate-800/30 border-slate-700/50 hover:bg-slate-700/50 text-slate-400'
                       : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-600'
@@ -1399,7 +1399,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                         ? 'bg-slate-800/50 border-slate-700/50'
                         : 'bg-slate-50 border-slate-200'
                       }`}>
-                        <Search className={`w-4 h-4 flex-shrink-0 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-500'}`} />
+                        <Search className={`w-4 h-4 flex-shrink-0 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-500'}`} />
                         <input
                           ref={searchInputRef}
                           type="text"
@@ -1428,9 +1428,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             {/* Right side */}
             <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-3">
               {/* Pro Badge - hidden on tablet for space */}
-              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-full border border-emerald-500/20">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-xs font-medium text-emerald-400">Pro</span>
+              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-full border border-blue-500/20">
+                <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+                <span className="text-xs font-medium text-blue-400">Pro</span>
               </div>
 
               {/* Notifications */}
@@ -1440,7 +1440,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 }`}>
                 <Bell className="w-5 h-5" />
                 {notificationCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
                     {notificationCount}
                   </span>
                 )}
@@ -1464,8 +1464,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 title={aiAutoFillEnabled ? 'AI Auto-Fill: ON' : 'AI Auto-Fill: OFF'}
                 className={`relative p-2.5 rounded-xl border transition-all group ${aiAutoFillEnabled
                     ? theme === 'dark'
-                      ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border-emerald-500/30 hover:from-emerald-500/30 hover:to-teal-500/30'
-                      : 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200 hover:from-emerald-100 hover:to-teal-100'
+                      ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border-blue-500/30 hover:from-blue-500/30 hover:to-cyan-500/30'
+                      : 'bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200 hover:from-blue-100 hover:to-cyan-100'
                     : theme === 'dark'
                       ? 'bg-slate-800/30 border-slate-700/50 hover:bg-slate-700/50'
                       : 'bg-white border-slate-200 hover:bg-slate-50'
@@ -1473,7 +1473,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               >
                 <div className="relative">
                   <Brain className={`w-5 h-5 transition-colors ${aiAutoFillEnabled
-                      ? 'text-emerald-500'
+                      ? 'text-blue-500'
                       : theme === 'dark' ? 'text-slate-500' : 'text-slate-400'
                     }`} />
                   {aiAutoFillEnabled && (
@@ -1484,7 +1484,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 <div className={`absolute top-full mt-2 right-0 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 ${theme === 'dark' ? 'bg-slate-800 text-white shadow-xl border border-slate-700' : 'bg-slate-900 text-white shadow-xl'
                   }`}>
                   <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${aiAutoFillEnabled ? 'bg-emerald-500' : 'bg-slate-500'}`} />
+                    <span className={`w-2 h-2 rounded-full ${aiAutoFillEnabled ? 'bg-blue-500' : 'bg-slate-500'}`} />
                     AI Auto-Fill: {aiAutoFillEnabled ? 'ON' : 'OFF'}
                   </div>
                   <p className={`mt-1 text-[10px] ${theme === 'dark' ? 'text-slate-400' : 'text-slate-300'}`}>
@@ -1502,7 +1502,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       : 'bg-white border-slate-200 hover:bg-slate-50'
                     }`}
                 >
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center flex-shrink-0">
                     <User className="w-4 h-4 text-white" />
                   </div>
                   <div className="hidden md:block text-left min-w-0">
@@ -1520,7 +1520,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       <p className={`text-sm font-medium ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>{user?.name || 'User'}</p>
                       <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>{user?.email || 'user@email.com'}</p>
                       {user?.shop && (
-                        <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>{user.shop.name}</p>
+                        <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>{user.shop.name}</p>
                       )}
                     </div>
                     <div className="py-2">
