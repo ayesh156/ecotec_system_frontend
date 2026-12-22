@@ -11,8 +11,10 @@ import {
   Moon, Sun, Menu, X, ChevronLeft, ChevronRight, Bell, Search,
   User, HelpCircle, ChevronDown, Sparkles, TrendingUp,
   FolderTree, Building, Shield, Truck, ClipboardCheck, Wrench, Layers, ClipboardList,
-  Calculator, FileCheck, Wallet, Brain, Zap, StickyNote, CalendarDays, Lightbulb, LogOut
+  Calculator, FileCheck, Wallet, Brain, Zap, StickyNote, CalendarDays, Lightbulb, LogOut,
+  Globe, ExternalLink
 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { useIsMobile } from '../hooks/use-mobile';
 import { AIAssistant } from './AIAssistant';
 
@@ -1433,6 +1435,28 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 <span className="text-xs font-medium text-blue-400">Pro</span>
               </div>
 
+              {/* Public Website Link */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a
+                    href="/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open Public Website"
+                    className={`relative p-2.5 rounded-xl border transition-all group ${theme === 'dark'
+                        ? 'bg-slate-800/30 border-slate-700/50 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-400 hover:bg-emerald-500/10'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-500/50 hover:text-emerald-600 hover:bg-emerald-500/10'
+                      }`}
+                  >
+                    <div className="relative">
+                      <Globe className="w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
+                      <ExternalLink className="w-2.5 h-2.5 absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                    </div>
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent>Public Website</TooltipContent>
+              </Tooltip>
+
               {/* Notifications */}
               <button className={`relative p-2.5 rounded-xl border transition-all ${theme === 'dark'
                   ? 'bg-slate-800/30 border-slate-700/50 hover:bg-slate-700/50 text-slate-400'
@@ -1524,6 +1548,19 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       )}
                     </div>
                     <div className="py-2">
+                      <a
+                        href="/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`flex items-center justify-between px-4 py-2 text-sm transition-colors ${theme === 'dark' ? 'text-emerald-400 hover:bg-emerald-500/10' : 'text-emerald-600 hover:bg-emerald-50'
+                          }`}
+                      >
+                        <span className="flex items-center gap-3">
+                          <Globe className="w-4 h-4" />
+                          Public Website
+                        </span>
+                        <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                      </a>
                       <Link to="/system/settings" className={`flex items-center gap-3 px-4 py-2 text-sm ${theme === 'dark' ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-700 hover:bg-slate-50'
                         }`}>
                         <Settings className="w-4 h-4" />

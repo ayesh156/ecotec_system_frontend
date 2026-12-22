@@ -27,6 +27,8 @@ import {
   Info,
   ContactMail,
   Build,
+  PointOfSale,
+  ChevronRight,
 } from '@mui/icons-material';
 import { useCart } from '../context/CartContext';
 
@@ -185,7 +187,57 @@ export default function Navbar() {
             )}
 
             {/* Right Actions */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 1 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 1.5 }, flexShrink: 0 }}>
+              {/* Desktop POS System Pill Button */}
+              {!isMobile && (
+                <Button
+                  component={Link}
+                  to="/system"
+                  startIcon={
+                    <PointOfSale
+                      className="pos-icon"
+                      sx={{
+                        fontSize: 18,
+                        color: '#34d399',
+                        transition: 'color 0.25s ease, transform 0.25s ease',
+                      }}
+                    />
+                  }
+                  sx={{
+                    borderRadius: '9999px',
+                    px: 2,
+                    py: 0.8,
+                    backgroundColor: 'rgba(10, 14, 18, 0.72)',
+                    backdropFilter: 'blur(8px)',
+                    border: '1px solid rgba(16, 185, 129, 0.35)',
+                    color: '#f8fafc',
+                    fontWeight: 600,
+                    fontSize: '0.84rem',
+                    lineHeight: 1.2,
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                    '&:hover': {
+                      borderColor: '#10b981',
+                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                      transform: 'translateY(-1px)',
+                      boxShadow: '0 6px 20px -4px rgba(16, 185, 129, 0.4)',
+                      '& .pos-icon': {
+                        color: '#6ee7b7',
+                        transform: 'scale(1.08)',
+                      },
+                    },
+                    '&:focus-visible': {
+                      outline: '2px solid #10b981',
+                      outlineOffset: '2px',
+                      boxShadow: '0 0 0 4px rgba(16, 185, 129, 0.25)',
+                    },
+                  }}
+                >
+                  POS System
+                </Button>
+              )}
+
               {/* Cart */}
               <IconButton
                 id="cart-button"
@@ -252,7 +304,7 @@ export default function Navbar() {
           }
         }}
       >
-        <Box sx={{ p: 3 }}>
+        <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Box
             sx={{
               display: 'flex',
@@ -261,18 +313,47 @@ export default function Navbar() {
               mb: 3,
             }}
           >
-            <Typography
-              variant="h6"
-              sx={{
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: 800,
-                background: 'linear-gradient(135deg, #10b981, #34d399)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              ECOTEC
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+              <Box
+                component="img"
+                src="/logo.png"
+                alt="Ecotec Computer Solutions Logo"
+                sx={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 1.5,
+                  objectFit: 'contain',
+                  p: 0.25,
+                  backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                }}
+              />
+              <Box>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontFamily: "'Outfit', sans-serif",
+                    fontWeight: 800,
+                    fontSize: '1.05rem',
+                    lineHeight: 1.1,
+                    background: 'linear-gradient(135deg, #10b981, #34d399)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  ECOTEC
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: '0.55rem',
+                    color: '#9a9aa0',
+                    letterSpacing: '1.6px',
+                    fontWeight: 500,
+                  }}
+                >
+                  COMPUTER SOLUTIONS
+                </Typography>
+              </Box>
+            </Box>
             <IconButton
               onClick={() => setMobileOpen(false)}
               sx={{ color: '#9a9aa0' }}
@@ -324,6 +405,96 @@ export default function Navbar() {
               </ListItem>
             ))}
           </List>
+
+          <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)', my: 2 }} />
+
+          {/* Mobile POS System Portal Card */}
+          <Box
+            component={Link}
+            to="/system"
+            onClick={() => setMobileOpen(false)}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              width: '100%',
+              p: 1.75,
+              borderRadius: '20px',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.06) 100%)',
+              border: '1px solid rgba(16, 185, 129, 0.35)',
+              textDecoration: 'none',
+              transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+              '&:hover, &:active': {
+                borderColor: '#10b981',
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.1) 100%)',
+                boxShadow: '0 6px 20px -4px rgba(16, 185, 129, 0.35)',
+                '& .pos-chevron': {
+                  transform: 'translateX(4px)',
+                },
+              },
+              '&:focus-visible': {
+                outline: '2px solid #10b981',
+                outlineOffset: '2px',
+              },
+            }}
+          >
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                color: '#34d399',
+                flexShrink: 0,
+              }}
+            >
+              <PointOfSale sx={{ fontSize: 22 }} />
+            </Box>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography
+                sx={{
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: '0.95rem',
+                  lineHeight: 1.25,
+                }}
+              >
+                POS System
+              </Typography>
+              <Typography
+                sx={{
+                  color: '#94a3b8',
+                  fontSize: '0.75rem',
+                  lineHeight: 1.3,
+                }}
+              >
+                Management Portal
+              </Typography>
+            </Box>
+            <ChevronRight
+              className="pos-chevron"
+              sx={{
+                color: '#34d399',
+                fontSize: 22,
+                transition: 'transform 0.25s ease',
+              }}
+            />
+          </Box>
+
+          <Box sx={{ mt: 'auto', pt: 3 }}>
+            <Typography
+              sx={{
+                fontSize: '0.72rem',
+                color: '#64748b',
+                textAlign: 'center',
+              }}
+            >
+              © {new Date().getFullYear()} Ecotec Computer Solutions
+            </Typography>
+          </Box>
         </Box>
       </Drawer>
     </>
